@@ -209,7 +209,7 @@ export function StudentNotes({ className }: { className?: string } = {}) {
             ))}
           </div>
         ) : notebooks.length === 0 ? (
-          <div className="flex flex-col items-center justify-end min-h-[210px] pt-14 pb-2 text-center">
+          <div className="flex flex-col items-center justify-end min-h-[116px] pt-8 pb-1 text-center">
             <FolderFloat
               items={[
                 { label: "Class summaries", value: "notes" },
@@ -223,10 +223,11 @@ export function StudentNotes({ className }: { className?: string } = {}) {
               closeOnSelect
               physics
               drift={0.5}
-              spread={150}
-              lift={22}
-              width={190}
-              height={136}
+              spread={125}
+              lift={14}
+              width={96}
+              height={68}
+              radius={8}
               onSelect={(value) => {
                 if (value === "all-notes") {
                   router.push(username ? `/student/${username}/notes` : "/student")

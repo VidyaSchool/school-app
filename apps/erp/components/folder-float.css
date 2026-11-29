@@ -3,6 +3,13 @@
   --ff-h: 148px;
   --ff-r: 14px;
   --ff-tab: 14px;
+  --ff-pad-y: 14px;
+  --ff-pad-x: 16px;
+  --ff-label-size: 13px;
+  --ff-sub-size: 11px;
+  --ff-pill-h: 34px;
+  --ff-pill-px: 14px;
+  --ff-pill-size: 13px;
   --ff-back: #3f3f46;
   --ff-front: #52525b;
   --ff-paper: #f5f5f5;
@@ -82,9 +89,9 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 3px;
   height: 76%;
-  padding: 14px 16px;
+  padding: var(--ff-pad-y) var(--ff-pad-x);
   box-sizing: border-box;
   border-radius: var(--ff-r);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ff-front) 92%, #fff), var(--ff-front) 60%);
@@ -96,13 +103,15 @@
 }
 
 .folder-float__label {
-  font-size: 13px;
+  font-size: var(--ff-label-size);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .folder-float__sub {
-  font-size: 11px;
+  font-size: var(--ff-sub-size);
   opacity: 0.55;
+  white-space: nowrap;
 }
 
 .folder-float__trigger {
@@ -157,13 +166,14 @@
   top: 0;
   left: 50%;
   margin: 0;
-  padding: 0 14px;
-  height: 34px;
+  padding: 0 var(--ff-pill-px);
+  height: var(--ff-pill-h);
   border: 0;
-  border-radius: 17px;
+  border-radius: calc(var(--ff-pill-h) / 2);
   background: var(--ff-item);
   color: var(--ff-item-ink);
   font: inherit;
+  font-size: var(--ff-pill-size);
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
   cursor: pointer;

@@ -61,7 +61,14 @@ interface PillSize {
   h: number;
 }
 
-const layout = (list: FolderFloatItem[], spread: number, lift: number, tilt: number, sizes: PillSize[]) => {
+const layout = (
+  list: FolderFloatItem[],
+  spread: number,
+  lift: number,
+  tilt: number,
+  sizes: PillSize[],
+  rowHeight = ROW
+) => {
   const rows: { items: { i: number; pw: number }[]; width: number }[] = [];
   let row: { i: number; pw: number }[] = [];
   let width = 0;
@@ -82,7 +89,7 @@ const layout = (list: FolderFloatItem[], spread: number, lift: number, tilt: num
     const shift = (ri % 2 ? 1 : -1) * Math.min(16, spread * 0.1);
     r.items.forEach(({ i, pw }) => {
       const j = jitter(i);
-      pos[i] = { x: x + pw / 2 + shift + (j - 0.5) * 6, y: -lift - ri * ROW - j * 6, r: tilt * (j * 2 - 1) };
+      pos[i] = { x: x + pw / 2 + shift + (j - 0.5) * 6, y: -lift - ri * rowHeight - j * 6, r: tilt * (j * 2 - 1) };
       x += pw + GAP;
     });
   });
@@ -174,7 +181,9 @@ export default function FolderFloat({
   const list = items.map(item => (typeof item === 'string' ? { label: item, value: item } : item));
   const n = list.length;
   const sub = sublabel || `${n} ${n === 1 ? 'note' : 'notes'}`;
-  const pos = layout(list, spread, lift, tilt, sizes);
+  const scale = Math.min(1, width / 200);
+  const rowHeight = Math.max(36, Math.round(ROW * (0.55 + 0.45 * scale)));
+  const pos = layout(list, spread, lift, tilt, sizes, rowHeight);
 
   const labelsKey = list.map(item => item.label).join('|');
   useLayoutEffect(() => {
@@ -404,6 +413,14 @@ export default function FolderFloat({
     '--ff-w': `${width}px`,
     '--ff-h': `${height}px`,
     '--ff-r': `${radius}px`,
+    '--ff-tab': `${Math.max(7, Math.round(14 * scale))}px`,
+    '--ff-pad-y': `${Math.max(7, Math.round(14 * scale))}px`,
+    '--ff-pad-x': `${Math.max(8, Math.round(16 * scale))}px`,
+    '--ff-label-size': `${Math.max(10, Math.round(13 * (0.55 + 0.45 * scale)))}px`,
+    '--ff-sub-size': `${Math.max(8, Math.round(11 * (0.55 + 0.45 * scale)))}px`,
+    '--ff-pill-h': `${Math.max(24, Math.round(34 * (0.55 + 0.45 * scale)))}px`,
+    '--ff-pill-px': `${Math.max(10, Math.round(14 * (0.55 + 0.45 * scale)))}px`,
+    '--ff-pill-size': `${Math.max(11, Math.round(13 * (0.6 + 0.4 * scale)))}px`,
     '--ff-back': folderColor,
     '--ff-front': frontColor,
     '--ff-paper': paperColor,
