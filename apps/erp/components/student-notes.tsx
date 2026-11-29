@@ -209,75 +209,32 @@ export function StudentNotes({ className }: { className?: string } = {}) {
             ))}
           </div>
         ) : notebooks.length === 0 ? (
-          <div className="flex flex-col items-center justify-end min-h-[164px] pt-16 pb-4 text-center">
-            <div className="relative flex items-center justify-center w-[240px] h-[88px]">
-              {/* Back-left folder */}
-              <div
-                className="pointer-events-none absolute -translate-x-13 -translate-y-2.5 -rotate-[12deg] scale-[0.92] opacity-85 z-0"
-                aria-hidden="true"
-              >
-                <FolderFloat
-                  items={[]}
-                  hideLabel
-                  trigger="click"
-                  physics={false}
-                  folderColor="#27272a"
-                  frontColor="#3f3f46"
-                  width={96}
-                  height={68}
-                  radius={8}
-                  restAngle={10}
-                />
-              </div>
-
-              {/* Right dropped folder */}
-              <div
-                className="pointer-events-none absolute translate-x-14 translate-y-2 rotate-[16deg] scale-[0.94] opacity-90 z-[5]"
-                aria-hidden="true"
-              >
-                <FolderFloat
-                  items={[]}
-                  hideLabel
-                  trigger="click"
-                  physics={false}
-                  folderColor="#303036"
-                  frontColor="#46464f"
-                  width={96}
-                  height={68}
-                  radius={8}
-                  restAngle={20}
-                />
-              </div>
-
-              {/* Center-front interactive folder */}
-              <div className="relative z-10 -rotate-[2deg]">
-                <FolderFloat
-                  items={[
-                    { label: "Class summaries", value: "notes" },
-                    { label: "Study guides", value: "notes" },
-                    { label: "Exam prep", value: "notes" },
-                    { label: "Open All Notes", value: "all-notes" },
-                  ]}
-                  label="No notes yet"
-                  sublabel="0 notes"
-                  trigger="hover-close"
-                  defaultOpen
-                  closeOnSelect={false}
-                  physics
-                  drift={0.5}
-                  spread={130}
-                  lift={16}
-                  width={96}
-                  height={68}
-                  radius={8}
-                  onSelect={(value) => {
-                    if (value === "all-notes") {
-                      router.push(username ? `/student/${username}/notes` : "/student")
-                    }
-                  }}
-                />
-              </div>
-            </div>
+          <div className="flex flex-col items-center justify-end min-h-[148px] pt-16 pb-2 text-center">
+            <FolderFloat
+              items={[
+                { label: "Class summaries", value: "notes" },
+                { label: "Study guides", value: "notes" },
+                { label: "Exam prep", value: "notes" },
+                { label: "Open All Notes", value: "all-notes" },
+              ]}
+              label="No notes yet"
+              sublabel="0 notes"
+              trigger="hover-close"
+              defaultOpen
+              closeOnSelect={false}
+              physics
+              drift={0.5}
+              spread={130}
+              lift={16}
+              width={96}
+              height={68}
+              radius={8}
+              onSelect={(value) => {
+                if (value === "all-notes") {
+                  router.push(username ? `/student/${username}/notes` : "/student")
+                }
+              }}
+            />
           </div>
         ) : (
           <div

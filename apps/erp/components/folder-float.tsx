@@ -16,7 +16,6 @@ export interface FolderFloatProps {
   items?: Array<string | FolderFloatItem>;
   label?: string;
   sublabel?: string;
-  hideLabel?: boolean;
   trigger?: 'hover' | 'click' | 'hover-close';
   defaultOpen?: boolean;
   closeOnSelect?: boolean;
@@ -121,7 +120,6 @@ export default function FolderFloat({
   items = DEFAULT_ITEMS,
   label = 'Design feedback',
   sublabel = '',
-  hideLabel = false,
   trigger = 'hover',
   defaultOpen,
   closeOnSelect = true,
@@ -518,19 +516,14 @@ export default function FolderFloat({
         <span className="folder-float__back" aria-hidden="true" />
         <span className="folder-float__paper" aria-hidden="true" />
         <span className="folder-float__front" aria-hidden="true">
-          {!hideLabel && (
-            <>
-              <span className="folder-float__label">{label}</span>
-              <span className="folder-float__sub">{sub}</span>
-            </>
-          )}
+          <span className="folder-float__label">{label}</span>
+          <span className="folder-float__sub">{sub}</span>
         </span>
         <button
           type="button"
           className="folder-float__trigger"
-          tabIndex={hideLabel ? -1 : undefined}
           aria-expanded={open}
-          aria-label={hideLabel ? 'Folder' : `${label}, ${sub}`}
+          aria-label={`${label}, ${sub}`}
           onClick={() => set(!open)}
         />
       </div>
