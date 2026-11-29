@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Raleway } from "next/font/google";
-import { ThemeProvider } from "@wrksz/themes/next"
+import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,7 +24,10 @@ const raleway = Raleway({
   preload: false,
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vidyaschool.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "VidyaSchool | Empowering Minds, Shaping Futures",
   description: "Welcome to VidyaSchool, a premier educational portal dedicated to academic excellence, STEM innovation, and holistic student growth through co-curricular arts.",
   keywords: ["VidyaSchool", "school portal", "academics", "STEM education", "performing arts", "student portal", "teacher portal"],

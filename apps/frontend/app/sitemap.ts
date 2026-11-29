@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/faqs', priority: 0.8, changeFrequency: 'monthly' },
 
     // Developers & Sitemap
-    { path: '/developers', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/developers', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/sitemap', priority: 0.7, changeFrequency: 'weekly' },
   ];
 

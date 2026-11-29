@@ -366,46 +366,16 @@ const SECTIONS: SiteSection[] = [
     ],
   },
   {
-    title: "Developer & System Architecture",
+    title: "Developers & Creators",
     icon: Code2,
-    badge: "Engineers",
-    description: "Technical specifications, API documentation, Next.js architecture, and database schemas.",
+    badge: "Engineering",
+    description: "Meet the software architects and UI/UX engineers behind VIDYA School.",
     links: [
       {
-        title: "Full-Stack System Architecture",
-        href: "/docs/developers/architecture",
-        description: "Overview of Next.js 16 frontend, FastAPI microservices, and Neon PostgreSQL database.",
-        tag: "Technical",
-      },
-      {
-        title: "Next.js Frontend Architecture",
-        href: "/docs/developers/frontend",
-        description: "React Server Components (RSC), Tailwind styling, Fumadocs UI, and client hooks.",
-      },
-      {
-        title: "FastAPI Backend & Microservices",
-        href: "/docs/developers/backend",
-        description: "Python FastAPI endpoints, async background tasks, and AI page builder engine.",
-      },
-      {
-        title: "Database Schemas & Drizzle ORM",
-        href: "/docs/developers/database",
-        description: "PostgreSQL tables, foreign key relations, fee ledgers, and Drizzle migrations.",
-      },
-      {
-        title: "DevOps & Cloud Deployment",
-        href: "/docs/developers/deployment",
-        description: "Turborepo monorepo setup, Vercel deployments, Neon branching, and Sentry monitoring.",
-      },
-      {
-        title: "Security & RBAC Architecture",
-        href: "/docs/developers/security",
-        description: "Role-based access control, JWT session encryption, and OWASP defense-in-depth.",
-      },
-      {
-        title: "Developer Portal Landing",
+        title: "Developers & Creators",
         href: "/developers",
-        description: "Overview of open API initiatives and engineering opportunities at VIDYA School.",
+        description: "Meet Ankit K. Mandal and Suraj Gola, the creators and architects of VIDYA School.",
+        tag: "Team",
       },
     ],
   },

@@ -94,7 +94,6 @@ const nextConfig: NextConfig = {
       { source: '/docs/teacher', destination: '/docs/teacher/roster', permanent: false },
       { source: '/docs/admissions', destination: '/docs/admissions/overview', permanent: false },
       { source: '/docs/co-curriculars', destination: '/docs/co-curriculars/overview', permanent: false },
-      { source: '/docs/developers', destination: '/docs/developers/architecture', permanent: false },
       { source: '/docs/legal', destination: '/docs/legal/terms-of-service', permanent: false },
 
       // Docs legal legacy path redirects

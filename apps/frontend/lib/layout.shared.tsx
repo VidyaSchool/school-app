@@ -36,6 +36,5 @@ export function baseOptions(): BaseLayoutProps {
     themeSwitch: {
       component: <DocsThemeToggle className="ms-auto" />,
     },
-    githubUrl: "https://github.com/VidyaSchool/school-app",
   };
 }

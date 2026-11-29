@@ -474,7 +474,6 @@ Welcome to the central documentation hub for **VIDYA SCHOOL**. Explore comprehen
   <Card title="Academics & Rules" href="/docs/academics/fee-structure" description="Fee structure, academic calendars, syllabi, textbooks, and examination rules." />
   <Card title="Admissions" href="/docs/admissions/overview" description="Admission stages, application steps, and eligibility requirements." />
   <Card title="Co-Curricular Activities" href="/docs/co-curriculars/overview" description="Performing arts, STEM robotics, and athletics programs." />
-  <Card title="Developers Guide" href="/docs/developers/architecture" description="Full-stack architecture, Next.js frontend, FastAPI engine, and database schema." />
   <Card title="Legal Policies" href="/docs/legal/terms-of-service" description="Terms of service, privacy policy, refund policy, and student safety rules." />
   <Card title="Frequently Asked Questions" href="/docs/faqs" description="Common queries regarding academics, fee collection, admissions, and transport." />
 </Cards>
