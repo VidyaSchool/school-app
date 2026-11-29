@@ -16,7 +16,7 @@ export interface FolderFloatProps {
   items?: Array<string | FolderFloatItem>;
   label?: string;
   sublabel?: string;
-  trigger?: 'hover' | 'click';
+  trigger?: 'hover' | 'click' | 'hover-close';
   defaultOpen?: boolean;
   closeOnSelect?: boolean;
   physics?: boolean;
@@ -121,7 +121,7 @@ export default function FolderFloat({
   label = 'Design feedback',
   sublabel = '',
   trigger = 'hover',
-  defaultOpen = false,
+  defaultOpen,
   closeOnSelect = true,
   physics = true,
   drift = 0.5,
@@ -146,7 +146,7 @@ export default function FolderFloat({
   bounce = 0.3,
   className = ''
 }: FolderFloatProps) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen ?? trigger === 'hover-close');
   const [popped, setPopped] = useState(-1);
   const [live, setLive] = useState(false);
   const [sizes, setSizes] = useState<PillSize[]>([]);
@@ -408,6 +408,7 @@ export default function FolderFloat({
   };
 
   const hover = trigger === 'hover';
+  const hoverClose = trigger === 'hover-close';
 
   const rootStyle = {
     '--ff-w': `${width}px`,
@@ -495,7 +496,23 @@ export default function FolderFloat({
           );
         })}
       </div>
-      <div className="folder-float__folder">
+      <div
+        className="folder-float__folder"
+        onPointerEnter={
+          hoverClose
+            ? () => {
+                if (!world.current.drag) set(false);
+              }
+            : undefined
+        }
+        onPointerLeave={
+          hoverClose
+            ? () => {
+                if (!world.current.drag) set(true);
+              }
+            : undefined
+        }
+      >
         <span className="folder-float__back" aria-hidden="true" />
         <span className="folder-float__paper" aria-hidden="true" />
         <span className="folder-float__front" aria-hidden="true">

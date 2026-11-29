@@ -152,7 +152,7 @@
   height: 0;
 }
 
-.folder-float[data-open] .folder-float__items::before {
+.folder-float[data-trigger='hover'][data-open] .folder-float__items::before {
   content: '';
   position: absolute;
   top: calc(-1 * (var(--ff-lift) + 120px));

@@ -209,7 +209,7 @@ export function StudentNotes({ className }: { className?: string } = {}) {
             ))}
           </div>
         ) : notebooks.length === 0 ? (
-          <div className="flex flex-col items-center justify-end min-h-[116px] pt-8 pb-1 text-center">
+          <div className="flex flex-col items-center justify-end min-h-[148px] pt-16 pb-2 text-center">
             <FolderFloat
               items={[
                 { label: "Class summaries", value: "notes" },
@@ -219,12 +219,13 @@ export function StudentNotes({ className }: { className?: string } = {}) {
               ]}
               label="No notes yet"
               sublabel="0 notes"
-              trigger="hover"
-              closeOnSelect
+              trigger="hover-close"
+              defaultOpen
+              closeOnSelect={false}
               physics
               drift={0.5}
-              spread={125}
-              lift={14}
+              spread={130}
+              lift={16}
               width={96}
               height={68}
               radius={8}
