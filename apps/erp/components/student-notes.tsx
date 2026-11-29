@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import FolderFloat from "@/components/folder-float"
 import {
   BookOpen,
   Calendar,
@@ -159,7 +160,12 @@ export function StudentNotes({ className }: { className?: string } = {}) {
   return (
     <section className={cn("w-full py-1.5", className)}>
       {/* Section Outer Container */}
-      <div className="rounded-2xl border border-border/60 bg-background/50 pt-3.5 px-3.5 sm:pt-4 sm:px-4 pb-0 shadow-xs backdrop-blur-xs transition-all duration-300 overflow-hidden">
+      <div
+        className={cn(
+          "rounded-2xl border border-border/60 bg-background/50 pt-3.5 px-3.5 sm:pt-4 sm:px-4 shadow-xs backdrop-blur-xs transition-all duration-300",
+          !loading && notebooks.length === 0 ? "pb-6 overflow-visible" : "pb-0 overflow-hidden"
+        )}
+      >
         
         {/* Header Layout: Title on Left, View All on Right */}
         <div className="flex items-center justify-between gap-3 mb-3">
@@ -203,8 +209,30 @@ export function StudentNotes({ className }: { className?: string } = {}) {
             ))}
           </div>
         ) : notebooks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[100px] py-6 text-center text-xs text-muted-foreground">
-            No notes available yet.
+          <div className="flex flex-col items-center justify-end min-h-[210px] pt-14 pb-2 text-center">
+            <FolderFloat
+              items={[
+                { label: "Class summaries", value: "notes" },
+                { label: "Study guides", value: "notes" },
+                { label: "Exam prep", value: "notes" },
+                { label: "Open All Notes", value: "all-notes" },
+              ]}
+              label="No notes yet"
+              sublabel="0 notes"
+              trigger="hover"
+              closeOnSelect
+              physics
+              drift={0.5}
+              spread={150}
+              lift={22}
+              width={190}
+              height={136}
+              onSelect={(value) => {
+                if (value === "all-notes") {
+                  router.push(username ? `/student/${username}/notes` : "/student")
+                }
+              }}
+            />
           </div>
         ) : (
           <div
