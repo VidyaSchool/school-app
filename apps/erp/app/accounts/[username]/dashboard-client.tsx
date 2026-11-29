@@ -1333,7 +1333,7 @@ export function AccountsDashboard({ username }: { username: string }) {
                   <CheckCircle2 className="size-3" />
                   {selectedTxn.status || "Cleared"}
                 </span>
-                <p className="text-xs font-bold text-primary tracking-widest uppercase">VidyaSchool Ledger Receipt</p>
+                <p className="text-xs font-bold text-primary tracking-widest uppercase">VIDYA School Ledger Receipt</p>
                 <div className={`mt-4 text-3xl font-extrabold ${selectedTxn.amount > 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   {selectedTxn.amount > 0 ? "+" : "-"} {formatCurrency(Math.abs(selectedTxn.amount))}
                 </div>

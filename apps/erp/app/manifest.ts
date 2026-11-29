@@ -2,9 +2,9 @@ import { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "VidyaSchool Portal",
-    short_name: "VidyaSchool",
-    description: "Welcome to VidyaSchool, a premier educational portal dedicated to academic excellence, STEM innovation, and student growth.",
+    name: "VIDYA School Portal",
+    short_name: "VIDYA School",
+    description: "Welcome to VIDYA School, a premier educational portal dedicated to academic excellence, STEM innovation, and student growth.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

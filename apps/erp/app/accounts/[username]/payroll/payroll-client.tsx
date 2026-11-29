@@ -337,7 +337,7 @@ export function PayrollClient({ username }: { username: string }) {
             <div className="flex flex-col">
               <div className="bg-muted/50 p-6 border-b text-center">
                 <Badge variant="secondary" className="mb-2 font-bold">{activeStaff.status === "Paid" ? "Salary Disbursed" : "Awaiting Process"}</Badge>
-                <p className="text-xs font-bold text-primary tracking-widest uppercase">VidyaSchool Salary Statement</p>
+                <p className="text-xs font-bold text-primary tracking-widest uppercase">VIDYA School Salary Statement</p>
                 <div className="mt-4 text-3xl font-extrabold text-foreground">
                   {formatCurrency(activeStaff.netSalary)}
                 </div>

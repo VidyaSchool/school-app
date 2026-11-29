@@ -859,7 +859,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </div>
                   <div className="flex flex-col items-start min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                     <span className="truncate text-sm font-semibold text-foreground leading-tight">
-                      {userToDisplay?.name || "VidyaSchool User"}
+                      {userToDisplay?.name || "VIDYA School User"}
                     </span>
                   </div>
                   <ChevronsUpDownIcon className="size-3.5 text-muted-foreground/60 shrink-0 group-hover:text-muted-foreground transition-colors group-data-[collapsible=icon]:hidden" />
@@ -881,7 +881,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </Avatar>
                   <div className="flex flex-col min-w-0">
                     <span className="text-sm font-semibold text-foreground truncate leading-snug">
-                      {userToDisplay?.name || "VidyaSchool User"}
+                      {userToDisplay?.name || "VIDYA School User"}
                     </span>
                     <span className="text-[11px] text-muted-foreground truncate leading-snug">
                       {userToDisplay?.email || ""}
@@ -1057,7 +1057,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <DialogHeader className="items-center">
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
               <SmartphoneIcon className="size-5 text-primary animate-bounce" />
-              Download VidyaSchool App
+              Download VIDYA School App
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               Scan the QR code below on your Android device to download and install the latest version ({appVersion}).

@@ -525,7 +525,7 @@ export default function TeacherTaskChatPage() {
         messages: [
           {
             role: "assistant",
-            content: "Hello! I am your VidyaSchool AI assistant. How can I help you today?",
+            content: "Hello! I am your VIDYA School AI assistant. How can I help you today?",
             createdAt: new Date().toISOString()
           }
         ],
@@ -554,7 +554,7 @@ export default function TeacherTaskChatPage() {
           messages: [
             {
               role: "assistant",
-              content: "Hello! I am your VidyaSchool AI assistant. How can I help you today?",
+              content: "Hello! I am your VIDYA School AI assistant. How can I help you today?",
               createdAt: new Date().toISOString()
             }
           ],

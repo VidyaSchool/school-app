@@ -73,16 +73,16 @@ interface BankTransfer {
 }
 
 const INITIAL_ACCOUNTS: BankAccount[] = [
-  { id: "bank-1", bankName: "State Bank of India", accountName: "VidyaSchool Main Operations", accountNumber: "XXXX-XXXX-8924", accountType: "Current", balance: 645000, branch: "Connaught Place, Delhi" },
-  { id: "bank-2", bankName: "HDFC Bank", accountName: "VidyaSchool Student Fees Collector", accountNumber: "XXXX-XXXX-4105", accountType: "Current", balance: 325000, branch: "Dwarka Sector 10, Delhi" },
+  { id: "bank-1", bankName: "State Bank of India", accountName: "VIDYA School Main Operations", accountNumber: "XXXX-XXXX-8924", accountType: "Current", balance: 645000, branch: "Connaught Place, Delhi" },
+  { id: "bank-2", bankName: "HDFC Bank", accountName: "VIDYA School Student Fees Collector", accountNumber: "XXXX-XXXX-4105", accountType: "Current", balance: 325000, branch: "Dwarka Sector 10, Delhi" },
   { id: "bank-3", bankName: "ICICI Bank", accountName: "STEM Endowment Escrow Fund", accountNumber: "XXXX-XXXX-3341", accountType: "Escrow", balance: 500000, branch: "Vasant Kunj, Delhi" },
   { id: "bank-4", bankName: "Cash Vault Reserve", accountName: "Petty Cash Chest", accountNumber: "N/A - Cashbox", accountType: "Petty Cash", balance: 18400, branch: "Administrative Office Vault" },
 ]
 
 const INITIAL_TRANSFERS: BankTransfer[] = [
-  { id: "trf-1", fromAccountName: "VidyaSchool Student Fees Collector", toAccountName: "VidyaSchool Main Operations", amount: 150000, date: "2024-06-25", referenceId: "FT241770029", status: "Completed" },
-  { id: "trf-2", fromAccountName: "VidyaSchool Main Operations", toAccountName: "Petty Cash Chest", amount: 10000, date: "2024-06-22", referenceId: "FT241740921", status: "Completed" },
-  { id: "trf-3", fromAccountName: "STEM Endowment Escrow Fund", toAccountName: "VidyaSchool Main Operations", amount: 50000, date: "2024-06-18", referenceId: "FT241701294", status: "Completed" },
+  { id: "trf-1", fromAccountName: "VIDYA School Student Fees Collector", toAccountName: "VIDYA School Main Operations", amount: 150000, date: "2024-06-25", referenceId: "FT241770029", status: "Completed" },
+  { id: "trf-2", fromAccountName: "VIDYA School Main Operations", toAccountName: "Petty Cash Chest", amount: 10000, date: "2024-06-22", referenceId: "FT241740921", status: "Completed" },
+  { id: "trf-3", fromAccountName: "STEM Endowment Escrow Fund", toAccountName: "VIDYA School Main Operations", amount: 50000, date: "2024-06-18", referenceId: "FT241701294", status: "Completed" },
 ]
 
 function formatCurrency(value?: number) {

@@ -107,9 +107,9 @@ export function ConnectedAccountsManager() {
         unable_to_link_account:
           'Unable to link account. Please ensure the provider has a verified email or try connecting again.',
         email_does_not_match:
-          'Email on your social account does not match your VidyaSchool account email.',
+          'Email on your social account does not match your VIDYA School account email.',
         account_already_linked_to_different_user:
-          'This social account is already linked to another VidyaSchool user.',
+          'This social account is already linked to another VIDYA School user.',
         invalid_state: 'Authentication session expired. Please try connecting again.',
       }
 
@@ -412,10 +412,10 @@ export function ConnectedAccountsManager() {
             <p>
               Once your Google or GitHub account is linked, you can bypass entering your email and password. On the login page, simply click{' '}
               <strong className="text-foreground font-semibold">Continue with Google</strong> or{' '}
-              <strong className="text-foreground font-semibold">Continue with GitHub</strong> to access your VidyaSchool account immediately.
+              <strong className="text-foreground font-semibold">Continue with GitHub</strong> to access your VIDYA School account immediately.
             </p>
             <p className="text-[11px] text-muted-foreground/80 pt-1">
-              Your profile data, assignments, role permissions, and academic records remain safe and unified under your single VidyaSchool account.
+              Your profile data, assignments, role permissions, and academic records remain safe and unified under your single VIDYA School account.
             </p>
           </div>
         </CardContent>

@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import TeacherEmailClient from './email-client'
 
 export const metadata: Metadata = {
-  title: 'Email — VidyaSchool',
+  title: 'Email — VIDYA School',
   description: 'Your @blazeneuro.com school email inbox',
 }
 

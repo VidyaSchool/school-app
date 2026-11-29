@@ -115,7 +115,7 @@ export const auth = betterAuth({
         return
       }
       await resend.emails.send({
-        from: 'VidyaSchool <noreply@blazeneuro.com>',
+        from: 'VIDYA School <noreply@blazeneuro.com>',
         to: user.email,
         subject: 'Reset your password',
         html: `<p>Click <a href="${url}">here</a> to reset your password. This link expires in 5 minutes.</p>`,
@@ -129,7 +129,7 @@ export const auth = betterAuth({
         return
       }
       await resend.emails.send({
-        from: 'VidyaSchool <noreply@blazeneuro.com>',
+        from: 'VIDYA School <noreply@blazeneuro.com>',
         to: user.email,
         subject: 'Verify your email',
         html: `<p>Click <a href="${url}">here</a> to verify your email.</p>`,

@@ -389,7 +389,7 @@ export function PaymentsClient({ username }: { username: string }) {
                 <span className="absolute top-4 right-4 flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
                   <CheckCircle2 className="size-3" /> Success
                 </span>
-                <p className="text-xs font-bold text-primary tracking-widest uppercase">VidyaSchool Ledger Receipt</p>
+                <p className="text-xs font-bold text-primary tracking-widest uppercase">VIDYA School Ledger Receipt</p>
                 <div className="mt-4 text-3xl font-extrabold text-emerald-600">
                   {formatCurrency(selectedTxn.amount)}
                 </div>
