@@ -15,35 +15,28 @@
         "id": "blk-adm-2",
         "type": "paragraph",
         "data": {
-          "text": "Welcome to the Admissions Portal of The VIDYA School, Sector 24, DLF Phase-3, Gurugram. We provide high-quality English-medium CBSE education to deserving children, fostering intellectual curiosity, character, and lifelong leadership."
+          "text": "Admissions for the 2027-28 session are open for Pre-Nursery, Grade 2, Grade 3, Grade 6 and Grade 7."
         }
       },
       {
         "id": "blk-adm-3",
         "type": "card",
         "data": {
-          "columns": 3,
+          "columns": 2,
           "items": [
             {
               "id": "adm-c1",
-              "badge": "Step-by-Step",
-              "title": "Admission Process",
-              "description": "Learn about registration forms, document submission, assessment dates, and enrollment formalities.",
+              "badge": "2027-28",
+              "title": "Form Distribution & Submission",
+              "description": "Check grade-wise form distribution dates and the 16–18 December 2026 submission window.",
               "linkUrl": "/p/admission-process"
             },
             {
               "id": "adm-c2",
-              "badge": "Criteria & Age",
-              "title": "Eligibility Criteria",
-              "description": "Age eligibility norms, residence parameters, and grade-wise entry criteria aligned with CBSE guidelines.",
+              "badge": "Age Criteria",
+              "title": "Eligibility",
+              "description": "Age and date-of-birth ranges applicable for Pre-Nursery and Grades 2, 3, 6 and 7.",
               "linkUrl": "/p/eligibility"
-            },
-            {
-              "id": "adm-c3",
-              "badge": "Zero Capitation",
-              "title": "Fee Structure & Scholarships",
-              "description": "Affordable fee schedules, need-based fee remissions, and full philanthropic scholarships.",
-              "linkUrl": "/p/fee-structure"
             }
           ]
         }
@@ -56,21 +49,15 @@
           "items": [
             {
               "id": "b1",
-              "text": "Explore Admission Process",
-              "url": "/p/admission-process",
+              "text": "View Admission Circular",
+              "url": "/docs/Admission-Circular.pdf",
               "variant": "default"
             },
             {
               "id": "b2",
-              "text": "Frequently Asked Questions",
-              "url": "/p/faqs",
-              "variant": "outline"
-            },
-            {
-              "id": "b-admission-circular",
-              "text": "Download Admission Circular (PDF)",
+              "text": "Download Admission Circular",
               "url": "/docs/Admission-Circular.pdf",
-              "variant": "secondary"
+              "variant": "outline"
             }
           ]
         }

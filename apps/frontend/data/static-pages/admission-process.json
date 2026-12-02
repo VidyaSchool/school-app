@@ -1,6 +1,6 @@
 {
   "slug": "admission-process",
-  "title": "Admission Process & Guidelines (Session 2026–27 / 2027–28)",
+  "title": "Admission Process (Session 2027–28)",
   "widgets": {
     "time": 1789273458831,
     "blocks": [
@@ -8,7 +8,7 @@
         "id": "blk-h1",
         "type": "header",
         "data": {
-          "text": "Admission Process & Guidelines",
+          "text": "Admission Process",
           "level": 1
         }
       },
@@ -16,16 +16,7 @@
         "id": "blk-p1",
         "type": "paragraph",
         "data": {
-          "text": "Official admission procedure and statutory guidelines for The VIDYA School, Sector 24, DLF Phase 3, Gurugram (CBSE Affiliation No. 531105). Admissions prioritize students from underprivileged communities for quality, subsidized English-medium education under Haryana Education Department regulations."
-        }
-      },
-      {
-        "id": "blk-alert",
-        "type": "alert",
-        "data": {
-          "title": "Admission Status Notice (September 2026)",
-          "message": "Current Academic Session 2026–27 classes are active (casual transfer admissions subject to seat availability). The formal registration schedule for Academic Session 2027–28 commences on 01 December 2026. For guidance, reach the Admissions Desk at +91-8130672281 or info.vidyaschool@vidya-india.org (Mon–Fri 8:00 AM – 4:30 PM).",
-          "variant": "default"
+          "text": "Admissions for the 2027-28 session are open for Pre-Nursery, Grade 2, Grade 3, Grade 6 and Grade 7."
         }
       },
       {
@@ -36,33 +27,38 @@
           "content": [
             [
               "Admission Step",
-              "Procedure Description",
-              "Mandatory Documentation",
-              "Timeline & Session Cycle"
+              "Grade",
+              "Date"
             ],
             [
-              "Step 1: Application Form Submission",
-              "Fill online application or collect paper form from school reception desk",
-              "Child Birth Certificate, 4 Passport Photos, Family Photo",
-              "01 December – 15 February (Annual Intake)"
+              "Form distribution",
+              "Grade 3 and Grade 7",
+              "7 December 2026"
             ],
             [
-              "Step 2: Document & Residence Verification",
-              "Verification of DLF Phase 3 / Gurugram residency and income certificate",
-              "Aadhaar Card of child & parents, Proof of Residence, Income Certificate / BPL Card",
-              "16 February – 10 March"
+              "Form distribution",
+              "Pre-Nursery",
+              "9 December 2026"
             ],
             [
-              "Step 3: Informal Child & Parent Interaction",
-              "Friendly informal interaction to assess grade readiness and student interests",
-              "Previous School Progress Card / Transfer Certificate (if applicable for Class II+)",
-              "15 March – 25 March"
+              "Form distribution",
+              "Grade 2",
+              "10 December 2026"
             ],
             [
-              "Step 4: Orientation, Kit & Commencement",
-              "Welcome orientation, distribution of uniform kit, textbook sets, and school diary",
-              "Signed parent undertaking & medical fitness confirmation",
-              "First week of April (Session Commencement)"
+              "Form distribution",
+              "Grade 6",
+              "11 December 2026"
+            ],
+            [
+              "Sibling form distribution",
+              "Children with a sibling at VIDYA School",
+              "15 December 2026"
+            ],
+            [
+              "Form submission",
+              "All applicable grades",
+              "16, 17 and 18 December 2026"
             ]
           ]
         }
@@ -75,21 +71,9 @@
           "items": [
             {
               "id": "b1",
-              "text": "Check Eligibility Criteria",
-              "url": "/p/eligibility",
+              "text": "View Admission Circular",
+              "url": "/docs/Admission-Circular.pdf",
               "variant": "default"
-            },
-            {
-              "id": "b2",
-              "text": "Fee Structure & Scholarships",
-              "url": "/p/fee-structure",
-              "variant": "outline"
-            },
-            {
-              "id": "b3",
-              "text": "Admission FAQs",
-              "url": "/p/faqs",
-              "variant": "secondary"
             }
           ]
         }
