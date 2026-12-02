@@ -37,7 +37,7 @@ export function OurWings() {
   return (
     <section id="our-wings" className="w-full py-4 md:py-8">
       {/* Decorative Separator — Matching VIDYA School brand design */}
-      <div className="w-full flex flex-col items-center justify-center pt-6 sm:pt-10 pb-5 select-none overflow-hidden my-3 gap-2">
+      <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center pt-6 sm:pt-10 pb-5 select-none overflow-hidden my-3 gap-2">
         <div className="flex flex-row w-full max-w-5xl">
           <div
             className="flex-1 h-7 opacity-80 dark:opacity-90 pointer-events-none dark:invert dark:hue-rotate-180"
@@ -76,7 +76,7 @@ export function OurWings() {
       />
 
       {/* Footer Link to Full Academic Curriculum */}
-      <div className="flex items-center justify-center mt-6 sm:mt-8">
+      <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8 flex items-center justify-center mt-6 sm:mt-8">
         <Button asChild variant="outline" size="md">
           <Link href="/curriculum">
             <span>Explore Full Academic Curriculum</span>

@@ -24,6 +24,7 @@ export function useClotheslineScroll({
 }: UseClotheslineScrollOptions) {
   const prefersReducedMotion = useReducedMotion() ?? false
   const [isMobile, setIsMobile] = useState(false)
+  const [viewportWidth, setViewportWidth] = useState(1280)
 
   const stageRef = useRef<HTMLElement>(null)
   const dragRef = useRef<{
@@ -50,6 +51,18 @@ export function useClotheslineScroll({
     sync()
     mq.addEventListener("change", sync)
     return () => mq.removeEventListener("change", sync)
+  }, [])
+
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const updateWidth = () => {
+      if (el.clientWidth > 0) setViewportWidth(el.clientWidth)
+    }
+    updateWidth()
+    const ro = new ResizeObserver(updateWidth)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [])
 
   const resolvedCardWidth = isMobile ? Math.min(cardWidth, 150) : cardWidth
@@ -171,7 +184,9 @@ export function useClotheslineScroll({
     trackX,
     velocity,
     resolvedCardWidth,
+    step,
     loopWidth,
+    viewportWidth,
     prefersReducedMotion,
     bindDrag: {
       onPointerDown,

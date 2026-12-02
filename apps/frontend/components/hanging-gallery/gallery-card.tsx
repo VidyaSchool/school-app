@@ -9,8 +9,12 @@ import { Clothespin } from "./clothespin"
 interface GalleryCardProps {
   item: GalleryItem
   index: number
+  globalIndex: number
   isPriority: boolean
   cardWidth: number
+  step: number
+  viewportWidth: number
+  trackX: MotionValue<number>
   velocity: MotionValue<number>
   speed: number
   prefersReducedMotion: boolean
@@ -26,22 +30,34 @@ function seededUnit(index: number, salt: number): number {
 export function GalleryCard({
   item,
   index,
+  globalIndex,
   isPriority,
   cardWidth,
+  step,
+  viewportWidth,
+  trackX,
   velocity,
   speed,
   prefersReducedMotion,
   wasDragged,
 }: GalleryCardProps) {
-  // Deterministic natural imperfection: rotation [-4deg, +4deg], subtle vertical offset [0px, 16px]
-  const baseRotation = Number(((seededUnit(index, 1) * 8) - 4).toFixed(2))
-  const yOffset = Math.round(seededUnit(index, 2) * 16)
+  // Deterministic natural hand-hung rotation [-3.5deg, +3.5deg]
+  const baseRotation = Number(((seededUnit(index, 1) * 7) - 3.5).toFixed(2))
 
   // Slight per-card stagger factor so adjacent prints swing organically
   const staggerFactor = 0.85 + seededUnit(index, 3) * 0.35
   const windDuration = 3.8 + seededUnit(index, 4) * 1.8
   const windDelay = -(seededUnit(index, 5) * 3)
   const windAngle = 1.1 + seededUnit(index, 6) * 0.6
+
+  // Keep each clothespin attached right on the curved wire as the track moves
+  // Matches wire SVG at top-4 (16px): M 0 10 Q 720 74 1440 10 -> y(t) = 16 + 10 + 128*t*(1-t)
+  const cardCenterInTrack = globalIndex * step + cardWidth / 2
+  const wireY = useTransform(trackX, (tx) => {
+    const screenX = tx + cardCenterInTrack
+    const t = Math.max(0, Math.min(1, screenX / Math.max(viewportWidth, 1)))
+    return 28 + 128 * t * (1 - t)
+  })
 
   const rawSway = useTransform(velocity, (v) => {
     if (prefersReducedMotion) return baseRotation
@@ -69,7 +85,6 @@ export function GalleryCard({
           ? undefined
           : {
               rotate: [-windAngle, windAngle, -windAngle],
-              y: [0, -3, 0],
             }
       }
       transition={
@@ -102,7 +117,7 @@ export function GalleryCard({
   return (
     <motion.div
       style={{
-        marginTop: yOffset,
+        y: wireY,
         rotate: prefersReducedMotion ? baseRotation : rotate,
         transformOrigin: "top center",
       }}

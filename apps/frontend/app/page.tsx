@@ -28,7 +28,7 @@ const SchoolGallery = dynamic(() => import("@/components/school-gallery"))
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background overflow-x-clip">
       <Header />
       
       <main className="flex-1 flex flex-col">
@@ -77,11 +77,12 @@ export default function Home() {
           </section>
         </InViewRender>
 
+        {/* Our Wings Section (full-bleed clothesline stage) */}
+        <InViewRender minHeight="450px" rootMargin="200px 0px" className="w-full">
+          <OurWings />
+        </InViewRender>
+
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-          {/* Our Wings Section */}
-          <InViewRender minHeight="450px" rootMargin="200px 0px">
-            <OurWings />
-          </InViewRender>
 
           {/* Separator — Our School */}
           <div className="w-full flex flex-col items-center justify-center pt-16 sm:pt-24 pb-6 select-none overflow-hidden my-4 gap-2">

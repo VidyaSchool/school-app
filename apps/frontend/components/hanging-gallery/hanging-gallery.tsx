@@ -19,7 +19,9 @@ export function HangingGallery({
     trackX,
     velocity,
     resolvedCardWidth,
+    step,
     loopWidth,
+    viewportWidth,
     prefersReducedMotion,
     bindDrag,
     onKeyDown,
@@ -45,19 +47,19 @@ export function HangingGallery({
       tabIndex={0}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative left-1/2 h-[350px] sm:h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-transparent select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
+        "relative my-6 sm:my-10 h-[330px] sm:h-[420px] w-full overflow-hidden bg-transparent select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
         className
       )}
     >
-      {/* Stationary full-screen wire spanning edge-to-edge */}
+      {/* Stationary full-screen curved wire (sides higher, vertex at center) */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 1440 48"
+        viewBox="0 0 1440 80"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 top-5 z-10 h-12 w-full text-foreground/45"
+        className="pointer-events-none absolute inset-x-0 top-4 z-10 h-20 w-full text-foreground/45"
       >
         <path
-          d="M 0 12 Q 720 34 1440 12"
+          d="M 0 10 Q 720 74 1440 10"
           fill="none"
           stroke="currentColor"
           strokeWidth="1"
@@ -73,7 +75,7 @@ export function HangingGallery({
           gap,
           willChange: "transform",
         }}
-        className="relative flex h-full cursor-grab items-start pt-10 active:cursor-grabbing touch-pan-y"
+        className="relative flex h-full cursor-grab items-start active:cursor-grabbing touch-pan-y"
       >
         {/* Duplicated cards for seamless infinite wrap */}
         {copyIndices.map((copyIdx) =>
@@ -82,8 +84,12 @@ export function HangingGallery({
               key={`${copyIdx}-${item.id}`}
               item={item}
               index={idx}
+              globalIndex={copyIdx * items.length + idx}
               isPriority={copyIdx === 0 && idx < 3}
               cardWidth={resolvedCardWidth}
+              step={step}
+              viewportWidth={viewportWidth}
+              trackX={trackX}
               velocity={velocity}
               speed={speed}
               prefersReducedMotion={prefersReducedMotion}
