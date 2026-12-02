@@ -39,7 +39,7 @@ export function DevelopersClient() {
   }
 
   const handleCopyEmail2 = () => {
-    navigator.clipboard.writeText("ss0331984@gmail.com")
+    navigator.clipboard.writeText("ask.surajgola@gmail.com")
     setCopiedEmail2(true)
     setTimeout(() => setCopiedEmail2(false), 2500)
   }
@@ -260,7 +260,7 @@ export function DevelopersClient() {
                         title="Click to copy email"
                       >
                         <Mail className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                        <span className="truncate max-w-[180px] sm:max-w-[200px]">ss0331984@gmail.com</span>
+                        <span className="truncate max-w-[180px] sm:max-w-[200px]">ask.surajgola@gmail.com</span>
                         {copiedEmail2 ? (
                           <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 ml-auto" />
                         ) : (
