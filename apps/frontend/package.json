@@ -6,6 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "postinstall": "fumadocs-mdx",
     "db:generate": "drizzle-kit generate",
@@ -24,6 +27,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@monaco-editor/react": "^4.7.0",
     "@neondatabase/serverless": "^1.1.0",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@paper-design/shaders-react": "^0.0.76",
     "@radix-ui/react-radio-group": "^1.4.7",
     "@sentry/browser": "^11.4.0",
@@ -81,7 +85,8 @@
     "eslint-config-next": "16.4.6",
     "monaco-editor": "^0.56.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.170.0"
   },
   "overrides": {
     "deepmerge": "4.1.2",
