@@ -1,0 +1,35 @@
+/* Import this stylesheet once from your app's global CSS or layout. */
+@keyframes hanging-sway {
+  0%,
+  100% {
+    transform: rotate(-1.1deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
+  }
+}
+
+.animate-hanging-sway {
+  transform-origin: top center;
+  animation: hanging-sway 4s ease-in-out infinite;
+}
+
+.hanging-print {
+  cursor: grab;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hanging-print:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hanging-sway {
+    animation: none;
+  }
+
+  .hanging-print,
+  .hanging-print img {
+    transition: none;
+  }
+}
