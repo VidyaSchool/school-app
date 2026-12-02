@@ -3,49 +3,33 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { BlurImg } from "@/components/blur-image"
-import { HangingGallery } from "@/components/hanging-gallery"
+import { HangingGallery, type GalleryItem } from "@/components/hanging-gallery"
 import { Button } from "@/components/ui/button"
 
-const wingPrints = [
+const wingItems: GalleryItem[] = [
   {
     id: "ourwings-one",
-    title: "Greenswap Showcase",
-    caption: "Earthshot Pitch",
-    image: "/assets/ourwings/one.jpeg",
-    href: "/achievements",
-    width: 1600,
-    height: 739,
+    src: "/assets/ourwings/one.jpeg",
     alt: "Vidya School students presenting the Greenswap project at The Children's Earthshot",
+    href: "/achievements",
   },
   {
     id: "ourwings-two",
-    title: "The Children's Earthshot",
-    caption: "Award Stage",
-    image: "/assets/ourwings/two.jpeg",
-    href: "/achievements",
-    width: 1600,
-    height: 1200,
+    src: "/assets/ourwings/two.jpeg",
     alt: "Vidya School finalists on stage receiving their Children's Earthshot certificate",
+    href: "/achievements",
   },
   {
     id: "ourwings-three",
-    title: "Greenswap Finalist",
-    caption: "Earthshot Finalist",
-    image: "/assets/ourwings/three.jpeg",
-    href: "/achievements",
-    width: 1600,
-    height: 1200,
+    src: "/assets/ourwings/three.jpeg",
     alt: "Greenswap certificate as finalist for The Children's Earthshot to Build a Waste Free World",
+    href: "/achievements",
   },
   {
     id: "ourwings-four",
-    title: "Global Finalists",
-    caption: "The Commons",
-    image: "/assets/ourwings/four.jpeg",
-    href: "/achievements",
-    width: 1078,
-    height: 1439,
+    src: "/assets/ourwings/four.jpeg",
     alt: "Vidya School team and global finalists gathered at The Children's Earthshot",
+    href: "/achievements",
   },
 ]
 
@@ -86,7 +70,11 @@ export function OurWings() {
         />
       </div>
 
-      <HangingGallery prints={wingPrints} title="On the line" />
+      <HangingGallery
+        items={wingItems}
+        ariaLabel="Our Wings Hanging Gallery"
+        className="rounded-2xl"
+      />
 
       {/* Footer Link to Full Academic Curriculum */}
       <div className="flex items-center justify-center mt-6 sm:mt-8">
