@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import { createMDX } from "fumadocs-mdx/next";
@@ -5,6 +6,8 @@ import { createMDX } from "fumadocs-mdx/next";
 const withMDX = createMDX();
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.join(__dirname, "../../"),
   allowedDevOrigins: [
     'localhost',
     '127.0.0.1',
@@ -177,3 +180,6 @@ export default withSentryConfig(withMDX(nextConfig), {
     disable: !process.env.SENTRY_AUTH_TOKEN,
   },
 });
+
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();
