@@ -94,7 +94,7 @@ const structuredData = {
         "Full-stack developer and UI/UX engineer specializing in Next.js, React, Tailwind CSS, and responsive digital portal experiences.",
       image: surajImage,
       url: `${siteUrl}/developers`,
-      email: "mailto:ss0331984@gmail.com",
+      email: "mailto:ask.surajgola@gmail.com",
       homeLocation: {
         "@type": "Place",
         name: "Gurgaon, India",
