@@ -2,30 +2,51 @@
 @keyframes hanging-sway {
   0%,
   100% {
-    transform: rotate(-1.1deg);
+    transform: translate3d(-50%, 0, 0) rotate(-1.15deg) scale(var(--item-scale, 1));
   }
   50% {
-    transform: rotate(1.1deg);
+    transform: translate3d(-50%, 0, 0) rotate(1.15deg) scale(var(--item-scale, 1));
   }
 }
 
-.animate-hanging-sway {
+.hanging-item {
   transform-origin: top center;
-  animation: hanging-sway 4s ease-in-out infinite;
+  transform: translate3d(-50%, 0, 0) rotate(0deg) scale(var(--item-scale, 1));
+  transition:
+    left 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease,
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hanging-print {
+.hanging-item.is-swaying {
+  animation: hanging-sway var(--sway-duration, 4.2s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+.hanging-run {
   cursor: grab;
-  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: pan-y;
 }
 
-.hanging-print:active {
+.hanging-run:active {
   cursor: grabbing;
 }
 
+.hanging-print {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 240ms ease;
+}
+
+.hanging-print:hover {
+  transform: translateY(-2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-hanging-sway {
+  .hanging-item,
+  .hanging-item.is-swaying {
     animation: none;
+    transition: none;
   }
 
   .hanging-print,

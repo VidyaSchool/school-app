@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-type HangingPrint = {
+export interface HangingPrint {
   id: string
   title: string
   image: string
@@ -12,156 +14,439 @@ type HangingPrint = {
   alt?: string
   /** Optional short caption shown below the print. */
   caption?: string
+  /** Optional natural width/height for instant SSR frame sizing before image load. */
+  width?: number
+  height?: number
 }
 
-type HangingGalleryProps = {
+interface HangingGalleryProps {
   prints: HangingPrint[]
   title?: string
+  subtitle?: string
   className?: string
 }
 
-type DragState = {
-  pointerId: number
-  startX: number
-  rotation: number
+interface Dimensions {
+  width: number
+  height: number
 }
 
 /**
- * A responsive clothesline gallery for artwork and product prints.
- * Uses Tailwind classes and the project's shadcn `cn` utility.
+ * Computes responsive frame dimensions that preserve the image's natural aspect
+ * ratio while keeping every portrait, square, and landscape print visually balanced.
  */
+function getFrameDimensions(dims?: Dimensions): {
+  widthPx: number
+  heightPx: number
+  aspectRatio: string
+} {
+  const w = dims?.width && dims.width > 0 ? dims.width : 4
+  const h = dims?.height && dims.height > 0 ? dims.height : 3
+  const ratio = w / h
+
+  // Target visual area keeps portrait (~3:4), 4:3, and ultrawide (~2.1:1) balanced
+  const targetArea = 52000
+  let widthPx = Math.round(Math.sqrt(targetArea * ratio))
+  let heightPx = Math.round(widthPx / ratio)
+
+  const maxWidth = 310
+  const maxHeight = 265
+  const minWidth = 175
+
+  if (widthPx > maxWidth) {
+    widthPx = maxWidth
+    heightPx = Math.round(widthPx / ratio)
+  }
+  if (heightPx > maxHeight) {
+    heightPx = maxHeight
+    widthPx = Math.round(heightPx * ratio)
+  }
+  if (widthPx < minWidth) {
+    widthPx = minWidth
+    heightPx = Math.round(widthPx / ratio)
+  }
+
+  return {
+    widthPx,
+    heightPx,
+    aspectRatio: `${w} / ${h}`,
+  }
+}
+
+/** Evaluates quadratic Bezier y-coordinate along the sagging clothesline wire. */
+function getWireY(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t))
+  const oneMinusT = 1 - clamped
+  // Matches SVG path: M -10 24 Q 720 132 1450 24 inside 1440x120 viewBox
+  return oneMinusT * oneMinusT * 24 + 2 * oneMinusT * clamped * 132 + clamped * clamped * 24
+}
+
 export function HangingGallery({
   prints,
-  title = "On the line",
+  title = "Moments on the Line",
+  subtitle = "Select a print to view it on the line.",
   className,
 }: HangingGalleryProps) {
-  const [rotationById, setRotationById] = React.useState<Record<string, number>>({})
-  const dragById = React.useRef<Record<string, DragState>>({})
+  const router = useRouter()
+  const [current, setCurrent] = React.useState(0)
+  const [view, setView] = React.useState<"gallery" | "list">("gallery")
+  const [sway, setSway] = React.useState(true)
+  const [dimsById, setDimsById] = React.useState<Record<string, Dimensions>>({})
+  const [isCompact, setIsCompact] = React.useState(false)
 
-  function handlePointerDown(
-    event: React.PointerEvent<HTMLAnchorElement>,
-    print: HangingPrint
-  ) {
-    // Only capture the primary mouse button; touch and pen are supported too.
-    if (event.pointerType === "mouse" && event.button !== 0) return
-    dragById.current[print.id] = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      rotation: rotationById[print.id] ?? 0,
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
+  const pointerStart = React.useRef<number | null>(null)
+  const moved = React.useRef(false)
 
-  function handlePointerMove(
-    event: React.PointerEvent<HTMLAnchorElement>,
-    print: HangingPrint
-  ) {
-    const drag = dragById.current[print.id]
-    if (!drag || drag.pointerId !== event.pointerId) return
-    const delta = event.clientX - drag.startX
-    const rotation = Math.max(-18, Math.min(18, drag.rotation + delta * 0.22))
-    setRotationById((current) => ({ ...current, [print.id]: rotation }))
-  }
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)")
+    const sync = () => setIsCompact(mq.matches)
+    sync()
+    mq.addEventListener("change", sync)
+    return () => mq.removeEventListener("change", sync)
+  }, [])
 
-  function handlePointerUp(
-    event: React.PointerEvent<HTMLAnchorElement>,
-    print: HangingPrint
-  ) {
-    const drag = dragById.current[print.id]
-    if (!drag || drag.pointerId !== event.pointerId) return
-    delete dragById.current[print.id]
-    // Let the card spring back after release.
-    window.setTimeout(() => {
-      setRotationById((current) => ({ ...current, [print.id]: 0 }))
-    }, 220)
-  }
+  const total = prints.length
+  const safeCurrent = total > 0 ? ((current % total) + total) % total : 0
+  const active = prints[safeCurrent]
+
+  const select = React.useCallback(
+    (index: number) => {
+      if (total === 0) return
+      setCurrent(((index % total) + total) % total)
+    },
+    [total]
+  )
+
+  const openPrint = React.useCallback(
+    (print?: HangingPrint) => {
+      if (!print?.href) return
+      if (print.href.startsWith("http")) {
+        window.open(print.href, "_blank", "noopener,noreferrer")
+      } else {
+        router.push(print.href)
+      }
+    },
+    [router]
+  )
+
+  const recordNaturalSize = React.useCallback(
+    (id: string, img: HTMLImageElement | null) => {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return
+      setDimsById((prev) => {
+        const existing = prev[id]
+        if (
+          existing &&
+          existing.width === img.naturalWidth &&
+          existing.height === img.naturalHeight
+        ) {
+          return prev
+        }
+        return {
+          ...prev,
+          [id]: { width: img.naturalWidth, height: img.naturalHeight },
+        }
+      })
+    },
+    []
+  )
+
+  if (total === 0) return null
+
+  const maxVisibleOffset = total >= 5 ? 2 : 1
+  const stepPct = isCompact ? 38 : total >= 5 ? 21 : 26
+  const frameScale = isCompact ? 0.78 : 1
 
   return (
-    <section className={cn("w-full", className)} aria-label={title}>
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-        <span className="text-xs text-muted-foreground">Drag a print to sway it</span>
+    <section
+      className={cn("w-full py-4", className)}
+      aria-label={title}
+    >
+      {/* View switcher */}
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div
+          className="inline-flex items-center rounded-full border border-border/80 bg-muted/50 p-1 text-xs font-medium"
+          role="group"
+          aria-label="View options"
+        >
+          <button
+            type="button"
+            onClick={() => setView("gallery")}
+            aria-pressed={view === "gallery"}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 transition-colors cursor-pointer",
+              view === "gallery"
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Gallery
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("list")}
+            aria-pressed={view === "list"}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 transition-colors cursor-pointer",
+              view === "list"
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            List
+          </button>
+        </div>
+
+        {view === "gallery" && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => select(safeCurrent - 1)}
+              aria-label="Previous print"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-foreground/80 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => select(safeCurrent + 1)}
+              aria-label="Next print"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-foreground/80 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="hanging-scroll overflow-x-auto pb-6">
-        <div className="hanging-stage relative mx-auto min-w-[760px] px-8 pt-16">
-          {/* Sagging cord */}
-          <svg
-            className="pointer-events-none absolute left-0 top-0 h-24 w-full overflow-visible"
-            viewBox="0 0 1000 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
+      {view === "gallery" ? (
+        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/30 px-2 pt-2 pb-6 sm:px-6 sm:pb-8">
+          <div
+            className="hanging-run relative h-[360px] sm:h-[425px] w-full select-none outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
+            role="group"
+            tabIndex={0}
+            aria-label="Prints. Use left and right arrow keys to walk along the line."
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") {
+                e.preventDefault()
+                select(safeCurrent + 1)
+              } else if (e.key === "ArrowLeft") {
+                e.preventDefault()
+                select(safeCurrent - 1)
+              } else if (e.key === "Enter" && e.target === e.currentTarget) {
+                e.preventDefault()
+                openPrint(active)
+              }
+            }}
+            onPointerDown={(e) => {
+              pointerStart.current = e.clientX
+              moved.current = false
+            }}
+            onPointerUp={(e) => {
+              if (pointerStart.current !== null) {
+                const difference = e.clientX - pointerStart.current
+                if (Math.abs(difference) > 35) {
+                  moved.current = true
+                  select(safeCurrent + (difference < 0 ? 1 : -1))
+                }
+                pointerStart.current = null
+              }
+            }}
+            onPointerCancel={() => {
+              pointerStart.current = null
+            }}
           >
-            <path
-              d="M 0 13 Q 500 88 1000 13"
-              fill="none"
-              className="stroke-border"
-              stroke="currentColor"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
+            {/* Sagging wire */}
+            <svg
+              className="pointer-events-none absolute inset-x-0 top-0 h-[120px] w-full text-border"
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M -10 24 Q 720 132 1450 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
 
-          <div className="relative flex items-start justify-around gap-6">
-            {prints.map((print, index) => {
-              const drop = [4, 20, 10, 27, 8, 18][index % 6]
-              const rotation = rotationById[print.id] ?? 0
-              const swayDuration = `${3.8 + (index % 4) * 0.45}s`
-              const swayDelay = `${(index % 5) * -0.55}s`
+            {prints.map((item, index) => {
+              let offset = index - safeCurrent
+              if (offset > total / 2) offset -= total
+              if (offset < -total / 2) offset += total
+              if (Math.abs(offset) > maxVisibleOffset) return null
+
+              const isCenter = offset === 0
+              const leftPct = 50 + offset * stepPct
+              const wireY = getWireY(leftPct / 100)
+              const absOffset = Math.abs(offset)
+              const itemScale = isCenter ? 1 : absOffset === 1 ? 0.82 : 0.68
+
+              const resolvedDims =
+                dimsById[item.id] ??
+                (item.width && item.height
+                  ? { width: item.width, height: item.height }
+                  : undefined)
+              const { widthPx, aspectRatio } = getFrameDimensions(resolvedDims)
+              const scaledWidth = Math.round(widthPx * frameScale)
 
               return (
-                <article
-                  className="hanging-item animate-hanging-sway relative flex w-36 shrink-0 flex-col items-center"
-                  key={print.id}
-                  style={{
-                    paddingTop: `${drop}px`,
-                    animationDuration: swayDuration,
-                    animationDelay: swayDelay,
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (moved.current) return
+                    if (isCenter) {
+                      openPrint(item)
+                    } else {
+                      select(index)
+                    }
                   }}
+                  aria-label={`${item.title}${item.caption ? `, ${item.caption}` : ""}${
+                    isCenter ? ", selected" : ""
+                  }`}
+                  aria-current={isCenter ? "true" : undefined}
+                  style={
+                    {
+                      left: `${leftPct}%`,
+                      top: `${Math.round(wireY) - 6}px`,
+                      "--item-scale": itemScale,
+                      "--sway-duration": `${3.8 + (index % 3) * 0.45}s`,
+                      "--sway-delay": `${(index % 4) * -0.55}s`,
+                    } as React.CSSProperties
+                  }
+                  className={cn(
+                    "hanging-item absolute flex flex-col items-center cursor-pointer focus-visible:outline-none",
+                    sway && "is-swaying",
+                    isCenter
+                      ? "z-20 opacity-100"
+                      : absOffset === 1
+                      ? "z-10 opacity-75 hover:opacity-95"
+                      : "z-0 opacity-45 hover:opacity-70"
+                  )}
                 >
-                  {/* Pin */}
+                  {/* Pin + string */}
                   <span
-                    className="absolute top-[-2px] z-10 h-3 w-3 rounded-full border-2 border-background bg-foreground shadow-sm"
+                    className="relative z-10 h-3 w-3 rounded-full border-2 border-background bg-foreground shadow-sm"
                     aria-hidden="true"
                   />
                   <span
-                    className="absolute top-[9px] h-8 w-px bg-border"
+                    className="h-6 w-px bg-border"
                     aria-hidden="true"
                   />
 
-                  <a
-                    className="hanging-print group relative mt-8 block w-full touch-pan-y rounded-sm bg-white p-2 pb-8 shadow-[0_5px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    href={print.href}
-                    aria-label={`${print.title}${print.caption ? `, ${print.caption}` : ""}`}
-                    onPointerDown={(event) => handlePointerDown(event, print)}
-                    onPointerMove={(event) => handlePointerMove(event, print)}
-                    onPointerUp={(event) => handlePointerUp(event, print)}
-                    onPointerCancel={(event) => handlePointerUp(event, print)}
-                    style={{
-                      transform: `rotate(${rotation}deg)`,
-                    }}
+                  {/* Auto-proportioned gallery print frame */}
+                  <div
+                    className={cn(
+                      "hanging-print rounded-sm bg-white p-2 sm:p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.16)] ring-1 ring-black/10 dark:ring-white/10",
+                      isCenter && "shadow-[0_18px_40px_rgba(0,0,0,0.22)]"
+                    )}
+                    style={{ width: `${scaledWidth}px` }}
                   >
-                    <span className="block aspect-[4/5] overflow-hidden bg-muted">
+                    <div
+                      className="relative w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900"
+                      style={{ aspectRatio }}
+                    >
                       <img
-                        src={print.image}
-                        alt={print.alt ?? print.title}
-                        loading="lazy"
+                        ref={(el) => recordNaturalSize(item.id, el)}
+                        src={item.image}
+                        alt={item.alt ?? item.title}
                         draggable={false}
-                        className="h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="eager"
+                        onLoad={(e) => recordNaturalSize(item.id, e.currentTarget)}
+                        className="h-full w-full select-none object-cover"
                       />
-                    </span>
-                    <span className="absolute inset-x-2 bottom-2 line-clamp-1 text-center font-serif text-xs italic text-neutral-700">
-                      {print.caption ?? print.title}
-                    </span>
-                  </a>
-                </article>
+                    </div>
+                  </div>
+                </button>
               )
             })}
           </div>
-        </div>
-      </div>
 
-      <p className="sr-only">A horizontally scrollable gallery of hanging prints.</p>
+          {/* Caption + Sway toggle + Progress */}
+          <div className="mt-2 flex flex-col items-center text-center gap-2" aria-live="polite">
+            <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+              {active.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {active.caption ? `${active.caption} — tap to open` : "Tap print to open"}
+            </p>
+
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setSway((prev) => !prev)}
+                aria-pressed={sway}
+                className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background px-3 py-1 font-medium text-foreground/85 transition-colors hover:bg-muted cursor-pointer"
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full transition-colors",
+                    sway ? "bg-emerald-500" : "bg-muted-foreground/40"
+                  )}
+                  aria-hidden="true"
+                />
+                Sway {sway ? "on" : "off"}
+              </button>
+
+              <div className="inline-flex items-center gap-2 font-mono">
+                <span className="text-foreground font-semibold">
+                  {String(safeCurrent + 1).padStart(2, "0")}
+                </span>
+                <span className="h-px w-6 bg-border" aria-hidden="true" />
+                <span>{String(total).padStart(2, "0")}</span>
+              </div>
+
+              <span className="hidden sm:inline">Drag or use arrows to run the line</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-border/60 bg-card/30 p-5 sm:p-8">
+          <div className="mb-5">
+            <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+              {title}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">{subtitle}</p>
+          </div>
+          <div className="divide-y divide-border/70">
+            {prints.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setCurrent(index)
+                  setView("gallery")
+                }}
+                className="group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-muted/40 px-2 rounded-lg cursor-pointer"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="font-mono text-xs text-muted-foreground shrink-0">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <strong className="text-sm sm:text-base font-medium text-foreground truncate">
+                    {item.title}
+                  </strong>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  {item.caption && (
+                    <small className="text-xs text-muted-foreground hidden sm:inline">
+                      {item.caption}
+                    </small>
+                  )}
+                  <span
+                    className="text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  >
+                    ↗
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

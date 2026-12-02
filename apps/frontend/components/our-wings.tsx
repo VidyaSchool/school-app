@@ -13,6 +13,8 @@ const wingPrints = [
     caption: "Earthshot Pitch",
     image: "/assets/ourwings/one.jpeg",
     href: "/achievements",
+    width: 1600,
+    height: 739,
     alt: "Vidya School students presenting the Greenswap project at The Children's Earthshot",
   },
   {
@@ -21,6 +23,8 @@ const wingPrints = [
     caption: "Award Stage",
     image: "/assets/ourwings/two.jpeg",
     href: "/achievements",
+    width: 1600,
+    height: 1200,
     alt: "Vidya School finalists on stage receiving their Children's Earthshot certificate",
   },
   {
@@ -29,6 +33,8 @@ const wingPrints = [
     caption: "Earthshot Finalist",
     image: "/assets/ourwings/three.jpeg",
     href: "/achievements",
+    width: 1600,
+    height: 1200,
     alt: "Greenswap certificate as finalist for The Children's Earthshot to Build a Waste Free World",
   },
   {
@@ -37,6 +43,8 @@ const wingPrints = [
     caption: "The Commons",
     image: "/assets/ourwings/four.jpeg",
     href: "/achievements",
+    width: 1078,
+    height: 1439,
     alt: "Vidya School team and global finalists gathered at The Children's Earthshot",
   },
 ]
