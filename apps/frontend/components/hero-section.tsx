@@ -91,7 +91,7 @@ function preloadImage(url: string): Promise<boolean> {
 const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   {
     id: 1,
-    url: "https://vidyaschool-886563671776-ap-south-1-an.s3.ap-south-1.amazonaws.com/sliders/1785052947567-93b3e4d9-vidya-is-now-online.png",
+    url: "/assets/vidyaschool/vidyaschool_student-01.jpg",
     title: "Vidya is Now Online",
     description: "Access digital classroom resources, attendance, fee portals, and academic progress reports all in one connected platform.",
     cta_text: "Student Portal",
@@ -101,7 +101,7 @@ const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   },
   {
     id: 3,
-    url: "https://vidya-india.org/wp-content/uploads/2024/09/Govt-school-partnership-1-.jpg",
+    url: "/assets/vidyaschool/vidyaschool_student-02.jpg",
     title: "Our Students",
     description: "Fostering academic excellence, creative expression, and collaborative growth in a nurturing learning community.",
     cta_text: "View Gallery",
@@ -111,7 +111,7 @@ const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   },
   {
     id: 5,
-    url: "https://www.vidyaschool.com/wp-content/uploads/2020/12/IMG_9200-4-scaled.jpg",
+    url: "/assets/vidyaschool/vidyaschool_student-03.jpg",
     title: "Our Students",
     description: "Hands-on learning, modern science & computer labs, and passionate mentorship preparing students for global success.",
     cta_text: "Explore Academics",
@@ -121,7 +121,7 @@ const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   },
   {
     id: 6,
-    url: "https://www.vidyaschool.com/wp-content/uploads/2020/12/IMG_9354-scaled.jpg",
+    url: "/assets/vidyaschool/vidyaschool_student-04.jpg",
     title: "Our Students",
     description: "Vibrant campus life with athletics, performing arts, robotics, and community initiatives shaping well-rounded individuals.",
     cta_text: "Our School",

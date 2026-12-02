@@ -65,6 +65,12 @@
               "text": "Frequently Asked Questions",
               "url": "/p/faqs",
               "variant": "outline"
+            },
+            {
+              "id": "b-admission-circular",
+              "text": "Download Admission Circular (PDF)",
+              "url": "/docs/Admission-Circular.pdf",
+              "variant": "secondary"
             }
           ]
         }
