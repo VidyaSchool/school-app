@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect, useCallback } from "react"
+import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import { Volume2, VolumeX, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -10,52 +10,85 @@ interface HeroVideoProps {
   className?: string
 }
 
+const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=i0-L5cNqhX4"
+
+function extractYouTubeId(input: string): string {
+  const trimmed = input.trim()
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+    return trimmed
+  }
+  try {
+    const url = new URL(trimmed)
+    if (url.hostname.includes("youtu.be")) {
+      return url.pathname.replace(/^\/+/, "").split("/")[0] || "i0-L5cNqhX4"
+    }
+    const vParam = url.searchParams.get("v")
+    if (vParam) return vParam
+    const embedMatch = url.pathname.match(/\/(?:embed|shorts|v)\/([a-zA-Z0-9_-]{11})/)
+    if (embedMatch?.[1]) return embedMatch[1]
+  } catch {
+    // Fallback to default video ID if input is not a valid URL
+  }
+  return "i0-L5cNqhX4"
+}
+
 export function HeroVideo({
-  src = "https://vidyaschool-886563671776-ap-south-1-an.s3.ap-south-1.amazonaws.com/gallery/hero-video/vidya_hero_video.mp4",
+  src = DEFAULT_YOUTUBE_URL,
   className,
 }: HeroVideoProps) {
   const containerRef = useRef<HTMLElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
   const [isMuted, setIsMuted] = useState(true)
+  const [isPaused, setIsPaused] = useState(false)
 
-  // Autoplay initialization with explicit DOM property assignment (essential for Safari & Chrome)
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
+  const videoId = useMemo(() => extractYouTubeId(src), [src])
 
-    video.muted = true
-    video.defaultMuted = true
-    video.playsInline = true
+  const embedSrc = useMemo(() => {
+    const params = new URLSearchParams({
+      autoplay: "1",
+      mute: "1",
+      controls: "0",
+      loop: "1",
+      playlist: videoId,
+      playsinline: "1",
+      rel: "0",
+      showinfo: "0",
+      iv_load_policy: "3",
+      disablekb: "1",
+      fs: "0",
+      modestbranding: "1",
+      enablejsapi: "1",
+    })
+    return `https://www.youtube.com/embed/${videoId}?${params.toString()}`
+  }, [videoId])
 
-    const attemptPlay = () => {
-      video.play().catch(() => {
-        // Autoplay may be blocked by user-agent policy until interaction
-      })
-    }
+  const sendPlayerCommand = useCallback((func: string, args: unknown[] = []) => {
+    const win = iframeRef.current?.contentWindow
+    if (!win) return
+    win.postMessage(
+      JSON.stringify({
+        event: "command",
+        func,
+        args,
+      }),
+      "https://www.youtube.com"
+    )
+  }, [])
 
-    attemptPlay()
-    video.addEventListener("canplay", attemptPlay, { once: true })
-    video.addEventListener("loadeddata", attemptPlay, { once: true })
-
-    return () => {
-      video.removeEventListener("canplay", attemptPlay)
-      video.removeEventListener("loadeddata", attemptPlay)
-    }
-  }, [src])
-
-  // Pause video only when container is 100% out of viewport to save resources
+  // Pause video when container is 100% out of viewport to save resources
   useEffect(() => {
     const container = containerRef.current
-    const video = videoRef.current
-    if (!container || !video) return
+    if (!container) return
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            video.play().catch(() => {})
+            sendPlayerCommand("playVideo")
+            setIsPaused(false)
           } else {
-            video.pause()
+            sendPlayerCommand("pauseVideo")
+            setIsPaused(true)
           }
         })
       },
@@ -64,20 +97,21 @@ export function HeroVideo({
 
     observer.observe(container)
     return () => observer.disconnect()
-  }, [])
+  }, [sendPlayerCommand])
 
-  const toggleMute = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation()
-    const video = videoRef.current
-    if (!video) return
-
-    const nextMuted = !video.muted
-    video.muted = nextMuted
-    setIsMuted(nextMuted)
-    if (video.paused) {
-      video.play().catch(() => {})
-    }
-  }, [])
+  const toggleMute = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      const nextMuted = !isMuted
+      sendPlayerCommand(nextMuted ? "mute" : "unMute")
+      setIsMuted(nextMuted)
+      if (isPaused) {
+        sendPlayerCommand("playVideo")
+        setIsPaused(false)
+      }
+    },
+    [isMuted, isPaused, sendPlayerCommand]
+  )
 
   const scrollToHero = useCallback(() => {
     const heroEl = document.getElementById("hero")
@@ -86,13 +120,11 @@ export function HeroVideo({
     }
   }, [])
 
-  // Clicking the video resumes playback if autoplay was delayed or blocked
+  // Clicking the container ensures playback resumes if autoplay was delayed or blocked
   const handleContainerClick = useCallback(() => {
-    const video = videoRef.current
-    if (video && video.paused) {
-      video.play().catch(() => {})
-    }
-  }, [])
+    sendPlayerCommand("playVideo")
+    setIsPaused(false)
+  }, [sendPlayerCommand])
 
   return (
     <section
@@ -104,20 +136,21 @@ export function HeroVideo({
         className
       )}
     >
-      {/* Full-screen Video Player */}
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        controls={false}
-        disablePictureInPicture
-        className="absolute inset-0 h-full w-full object-cover"
-      >
-        <source src={src} type="video/mp4" />
-      </video>
+      {/* Full-screen YouTube Video Player (cover-scaled, interaction-locked to hide YouTube UI) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <iframe
+          ref={iframeRef}
+          src={embedSrc}
+          title="Vidya School Showcase Video"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          onLoad={() => {
+            sendPlayerCommand("mute")
+            sendPlayerCommand("playVideo")
+          }}
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0"
+        />
+      </div>
 
       {/* Subtle bottom gradient overlay for smooth transition to hero section */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/40 to-transparent z-10" />
