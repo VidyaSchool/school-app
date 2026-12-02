@@ -73,7 +73,6 @@ export function OurWings() {
       <HangingGallery
         items={wingItems}
         ariaLabel="Our Wings Hanging Gallery"
-        className="rounded-2xl"
       />
 
       {/* Footer Link to Full Academic Curriculum */}

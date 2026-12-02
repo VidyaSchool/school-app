@@ -33,12 +33,15 @@ export function GalleryCard({
   prefersReducedMotion,
   wasDragged,
 }: GalleryCardProps) {
-  // Deterministic natural imperfection: rotation [-4deg, +4deg], vertical offset [0px, 40px]
+  // Deterministic natural imperfection: rotation [-4deg, +4deg], subtle vertical offset [0px, 16px]
   const baseRotation = Number(((seededUnit(index, 1) * 8) - 4).toFixed(2))
-  const yOffset = Math.round(seededUnit(index, 2) * 40)
+  const yOffset = Math.round(seededUnit(index, 2) * 16)
 
   // Slight per-card stagger factor so adjacent prints swing organically
   const staggerFactor = 0.85 + seededUnit(index, 3) * 0.35
+  const windDuration = 3.8 + seededUnit(index, 4) * 1.8
+  const windDelay = -(seededUnit(index, 5) * 3)
+  const windAngle = 1.1 + seededUnit(index, 6) * 0.6
 
   const rawSway = useTransform(velocity, (v) => {
     if (prefersReducedMotion) return baseRotation
@@ -61,9 +64,25 @@ export function GalleryCard({
         height: cardHeight,
         transformOrigin: "top center",
       }}
-      whileHover={prefersReducedMotion ? undefined : { y: -6, scale: 1.04 }}
-      transition={{ type: "spring", stiffness: 280, damping: 22 }}
-      className="relative rounded-[2px] bg-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-shadow duration-300 group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.75)]"
+      animate={
+        prefersReducedMotion
+          ? undefined
+          : {
+              rotate: [-windAngle, windAngle, -windAngle],
+              y: [0, -3, 0],
+            }
+      }
+      transition={
+        prefersReducedMotion
+          ? undefined
+          : {
+              duration: windDuration,
+              delay: windDelay,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }
+      }
+      className="relative rounded-[2px] bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.18)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
     >
       <Clothespin />
       <div className="relative h-full w-full overflow-hidden rounded-[2px]">
@@ -87,7 +106,7 @@ export function GalleryCard({
         rotate: prefersReducedMotion ? baseRotation : rotate,
         transformOrigin: "top center",
       }}
-      className="group relative shrink-0 select-none"
+      className="relative shrink-0 select-none"
     >
       {item.href ? (
         <Link
@@ -96,7 +115,7 @@ export function GalleryCard({
           onClick={(e) => {
             if (wasDragged()) e.preventDefault()
           }}
-          className="block rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black"
+          className="block rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           {frame}
         </Link>

@@ -45,10 +45,26 @@ export function HangingGallery({
       tabIndex={0}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative h-[350px] sm:h-[420px] w-full overflow-x-hidden overflow-y-hidden bg-black select-none outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+        "relative left-1/2 h-[350px] sm:h-[420px] w-screen -translate-x-1/2 overflow-hidden bg-transparent select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
         className
       )}
     >
+      {/* Stationary full-screen wire spanning edge-to-edge */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 48"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 top-5 z-10 h-12 w-full text-foreground/45"
+      >
+        <path
+          d="M 0 12 Q 720 34 1440 12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
       <motion.div
         {...bindDrag}
         style={{
@@ -59,31 +75,6 @@ export function HangingGallery({
         }}
         className="relative flex h-full cursor-grab items-start pt-10 active:cursor-grabbing touch-pan-y"
       >
-        {/* Seamless SVG wire spanning all loop copies */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-6 flex h-10"
-        >
-          {copyIndices.map((copyIdx) => (
-            <svg
-              key={copyIdx}
-              width={loopWidth}
-              height="40"
-              viewBox={`0 0 ${loopWidth} 40`}
-              preserveAspectRatio="none"
-              className="shrink-0 overflow-visible"
-            >
-              <path
-                d={`M 0 12 Q ${loopWidth / 2} 36 ${loopWidth} 12`}
-                fill="none"
-                stroke="rgba(255,255,255,0.6)"
-                strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-          ))}
-        </div>
-
         {/* Duplicated cards for seamless infinite wrap */}
         {copyIndices.map((copyIdx) =>
           items.map((item, idx) => (
