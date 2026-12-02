@@ -200,12 +200,12 @@ export function Footer() {
               <li>
                 <Link href="/p/infrastructure-details" className="hover:text-foreground transition-colors">Infrastructure Details</Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/student" className="hover:text-foreground transition-colors">Student Portal</Link>
               </li>
               <li>
                 <Link href="/teacher" className="hover:text-foreground transition-colors">Teacher Portal</Link>
-              </li>
+              </li> */}
               <li>
                 <Link href="/p/contact" className="hover:text-foreground transition-colors">Contact Us</Link>
               </li>

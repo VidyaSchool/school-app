@@ -396,9 +396,9 @@ export function Header() {
 
         {/* Right Controls */}
         <div className="hidden md:flex items-center gap-2">
-          <SearchButton />
+          {/* <SearchButton /> */}
           <ThemeToggle />
-          <Button variant="ghost" size="sm" asChild className="text-foreground dark:text-white hover:bg-muted/70 dark:hover:bg-white/10">
+          {/* <Button variant="ghost" size="sm" asChild className="text-foreground dark:text-white hover:bg-muted/70 dark:hover:bg-white/10">
             <Link id="header-student-portal-btn" href={`${AUTH_URL}/login`}>
               Login
             </Link>
@@ -407,7 +407,7 @@ export function Header() {
             <Link id="header-teacher-portal-btn" href={`${AUTH_URL}/signup`}>
               Signup
             </Link>
-          </Button>
+          </Button> */}
         </div>
 
         {/* Mobile Hamburg Trigger & Controls */}
@@ -594,7 +594,7 @@ export function Header() {
           </div>
 
           {/* Action Buttons Panel */}
-          <div className="border-t border-border pt-3 grid grid-cols-2 gap-2">
+          {/* <div className="border-t border-border pt-3 grid grid-cols-2 gap-2">
             <Button variant="outline" asChild className="w-full">
               <Link id="mobile-login-btn" href={`${AUTH_URL}/login`} onClick={() => setMobileMenuOpen(false)}>
                 Login
@@ -605,7 +605,7 @@ export function Header() {
                 Signup
               </Link>
             </Button>
-          </div>
+          </div> */}
 
         </div>
       )}
