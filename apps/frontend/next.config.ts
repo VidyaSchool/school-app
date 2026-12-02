@@ -169,17 +169,23 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(withMDX(nextConfig), {
-  org: process.env.SENTRY_ORG || "vidya-school",
-  project: process.env.SENTRY_PROJECT || "javascript-nextjs",
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  widenClientFileUpload: true,
-  tunnelRoute: "/monitoring",
-  silent: true,
-  sourcemaps: {
-    disable: !process.env.SENTRY_AUTH_TOKEN,
-  },
-});
+const mdxConfig = withMDX(nextConfig);
+
+// Skip @sentry/nextjs build wrapper on Cloudflare Workers to stay within
+// Worker startup CPU and bundle limits (browser errors still use @sentry/browser).
+export default process.env.VERCEL === "1"
+  ? withSentryConfig(mdxConfig, {
+      org: process.env.SENTRY_ORG || "vidya-school",
+      project: process.env.SENTRY_PROJECT || "javascript-nextjs",
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      widenClientFileUpload: true,
+      tunnelRoute: "/monitoring",
+      silent: true,
+      sourcemaps: {
+        disable: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    })
+  : mdxConfig;
 
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 initOpenNextCloudflareForDev();

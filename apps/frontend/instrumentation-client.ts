@@ -1,7 +1,6 @@
 "use client";
 
 import * as Sentry from "@sentry/browser";
-import { captureRouterTransitionStart } from "@sentry/nextjs";
 
 Sentry.init({
   dsn: "https://f5c57bb78c3e83f04d987a143ab32543@o4511647082872832.ingest.de.sentry.io/4511647094210640",
@@ -12,6 +11,4 @@ Sentry.init({
     // httpBodies: []
   }
 });
-
-export const onRouterTransitionStart = captureRouterTransitionStart;
 
