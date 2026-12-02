@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export interface HangingPrint {
@@ -32,8 +31,8 @@ interface Dimensions {
 }
 
 /**
- * Computes responsive frame dimensions that preserve the image's natural aspect
- * ratio while keeping every portrait, square, and landscape print visually balanced.
+ * Computes frame dimensions that match the image's natural aspect ratio while
+ * normalizing visual weight across portrait, 4:3, and wide prints.
  */
 function getFrameDimensions(dims?: Dimensions): {
   widthPx: number
@@ -44,14 +43,13 @@ function getFrameDimensions(dims?: Dimensions): {
   const h = dims?.height && dims.height > 0 ? dims.height : 3
   const ratio = w / h
 
-  // Target visual area keeps portrait (~3:4), 4:3, and ultrawide (~2.1:1) balanced
-  const targetArea = 52000
+  const targetArea = 56000
   let widthPx = Math.round(Math.sqrt(targetArea * ratio))
   let heightPx = Math.round(widthPx / ratio)
 
-  const maxWidth = 310
-  const maxHeight = 265
-  const minWidth = 175
+  const maxWidth = 330
+  const maxHeight = 275
+  const minWidth = 180
 
   if (widthPx > maxWidth) {
     widthPx = maxWidth
@@ -77,14 +75,14 @@ function getFrameDimensions(dims?: Dimensions): {
 function getWireY(t: number): number {
   const clamped = Math.max(0, Math.min(1, t))
   const oneMinusT = 1 - clamped
-  // Matches SVG path: M -10 24 Q 720 132 1450 24 inside 1440x120 viewBox
-  return oneMinusT * oneMinusT * 24 + 2 * oneMinusT * clamped * 132 + clamped * clamped * 24
+  // Matches SVG path: M -10 24 Q 720 140 1450 24 inside 1440x130 viewBox
+  return oneMinusT * oneMinusT * 24 + 2 * oneMinusT * clamped * 140 + clamped * clamped * 24
 }
 
 export function HangingGallery({
   prints,
-  title = "Moments on the Line",
-  subtitle = "Select a print to view it on the line.",
+  title = "Our Wings",
+  subtitle = "Select a moment to view it on the line.",
   className,
 }: HangingGalleryProps) {
   const router = useRouter()
@@ -153,75 +151,54 @@ export function HangingGallery({
   if (total === 0) return null
 
   const maxVisibleOffset = total >= 5 ? 2 : 1
-  const stepPct = isCompact ? 38 : total >= 5 ? 21 : 26
-  const frameScale = isCompact ? 0.78 : 1
+  const stepPct = isCompact ? 38 : total >= 5 ? 21 : 27
+  const frameScale = isCompact ? 0.76 : 1
 
   return (
     <section
-      className={cn("w-full py-4", className)}
+      className={cn("hanging-stage relative w-full py-2 sm:py-4", className)}
       aria-label={title}
     >
-      {/* View switcher */}
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <div
-          className="inline-flex items-center rounded-full border border-border/80 bg-muted/50 p-1 text-xs font-medium"
-          role="group"
-          aria-label="View options"
+      {/* Minimal centered Gallery / List view switch */}
+      <div
+        className="mb-3 flex items-center justify-center gap-6 font-mono text-[11px] uppercase tracking-[0.18em]"
+        aria-label="View options"
+      >
+        <button
+          type="button"
+          onClick={() => setView("gallery")}
+          aria-pressed={view === "gallery"}
+          className={cn(
+            "relative pb-1.5 transition-colors cursor-pointer",
+            view === "gallery"
+              ? "text-foreground after:scale-x-100"
+              : "text-muted-foreground hover:text-foreground after:scale-x-0",
+            "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-foreground after:origin-left after:transition-transform after:duration-200"
+          )}
         >
-          <button
-            type="button"
-            onClick={() => setView("gallery")}
-            aria-pressed={view === "gallery"}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 transition-colors cursor-pointer",
-              view === "gallery"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Gallery
-          </button>
-          <button
-            type="button"
-            onClick={() => setView("list")}
-            aria-pressed={view === "list"}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 transition-colors cursor-pointer",
-              view === "list"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            List
-          </button>
-        </div>
-
-        {view === "gallery" && (
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => select(safeCurrent - 1)}
-              aria-label="Previous print"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-foreground/80 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => select(safeCurrent + 1)}
-              aria-label="Next print"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-background text-foreground/80 transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-        )}
+          Gallery
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("list")}
+          aria-pressed={view === "list"}
+          className={cn(
+            "relative pb-1.5 transition-colors cursor-pointer",
+            view === "list"
+              ? "text-foreground after:scale-x-100"
+              : "text-muted-foreground hover:text-foreground after:scale-x-0",
+            "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-foreground after:origin-left after:transition-transform after:duration-200"
+          )}
+        >
+          List
+        </button>
       </div>
 
       {view === "gallery" ? (
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/30 px-2 pt-2 pb-6 sm:px-6 sm:pb-8">
+        <>
+          {/* Open clothesline run */}
           <div
-            className="hanging-run relative h-[360px] sm:h-[425px] w-full select-none outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
+            className="hanging-run relative h-[345px] sm:h-[405px] w-full overflow-hidden select-none outline-none focus-visible:ring-1 focus-visible:ring-ring"
             role="group"
             tabIndex={0}
             aria-label="Prints. Use left and right arrow keys to walk along the line."
@@ -257,16 +234,16 @@ export function HangingGallery({
           >
             {/* Sagging wire */}
             <svg
-              className="pointer-events-none absolute inset-x-0 top-0 h-[120px] w-full text-border"
-              viewBox="0 0 1440 120"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[130px] w-full text-foreground/35"
+              viewBox="0 0 1440 130"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
               <path
-                d="M -10 24 Q 720 132 1450 24"
+                d="M -10 24 Q 720 140 1450 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="0.8"
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
@@ -281,7 +258,7 @@ export function HangingGallery({
               const leftPct = 50 + offset * stepPct
               const wireY = getWireY(leftPct / 100)
               const absOffset = Math.abs(offset)
-              const itemScale = isCenter ? 1 : absOffset === 1 ? 0.82 : 0.68
+              const itemScale = isCenter ? 1 : absOffset === 1 ? 0.8 : 0.65
 
               const resolvedDims =
                 dimsById[item.id] ??
@@ -310,9 +287,9 @@ export function HangingGallery({
                   style={
                     {
                       left: `${leftPct}%`,
-                      top: `${Math.round(wireY) - 6}px`,
+                      top: `${Math.round(wireY)}px`,
                       "--item-scale": itemScale,
-                      "--sway-duration": `${3.8 + (index % 3) * 0.45}s`,
+                      "--sway-duration": `${3.9 + (index % 3) * 0.45}s`,
                       "--sway-delay": `${(index % 4) * -0.55}s`,
                     } as React.CSSProperties
                   }
@@ -322,95 +299,82 @@ export function HangingGallery({
                     isCenter
                       ? "z-20 opacity-100"
                       : absOffset === 1
-                      ? "z-10 opacity-75 hover:opacity-95"
-                      : "z-0 opacity-45 hover:opacity-70"
+                      ? "z-10 opacity-75 hover:opacity-100"
+                      : "z-0 opacity-45 hover:opacity-75"
                   )}
                 >
-                  {/* Pin + string */}
-                  <span
-                    className="relative z-10 h-3 w-3 rounded-full border-2 border-background bg-foreground shadow-sm"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="h-6 w-px bg-border"
-                    aria-hidden="true"
-                  />
+                  {/* Hanger pin + cord + clip */}
+                  <span className="hanging-hanger" aria-hidden="true" />
 
-                  {/* Auto-proportioned gallery print frame */}
+                  {/* Sharp museum print frame auto-sized to natural aspect ratio */}
                   <div
                     className={cn(
-                      "hanging-print rounded-sm bg-white p-2 sm:p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.16)] ring-1 ring-black/10 dark:ring-white/10",
-                      isCenter && "shadow-[0_18px_40px_rgba(0,0,0,0.22)]"
+                      "hanging-print overflow-hidden rounded-[2px] bg-neutral-100 dark:bg-neutral-900 ring-1 ring-black/10 dark:ring-white/10",
+                      isCenter
+                        ? "shadow-[0_22px_48px_rgba(0,0,0,0.24)]"
+                        : "shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
                     )}
-                    style={{ width: `${scaledWidth}px` }}
+                    style={{ width: `${scaledWidth}px`, aspectRatio }}
                   >
-                    <div
-                      className="relative w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900"
-                      style={{ aspectRatio }}
-                    >
-                      <img
-                        ref={(el) => recordNaturalSize(item.id, el)}
-                        src={item.image}
-                        alt={item.alt ?? item.title}
-                        draggable={false}
-                        loading="eager"
-                        onLoad={(e) => recordNaturalSize(item.id, e.currentTarget)}
-                        className="h-full w-full select-none object-cover"
-                      />
-                    </div>
+                    <img
+                      ref={(el) => recordNaturalSize(item.id, el)}
+                      src={item.image}
+                      alt={item.alt ?? item.title}
+                      draggable={false}
+                      loading="eager"
+                      onLoad={(e) => recordNaturalSize(item.id, e.currentTarget)}
+                      className="block h-full w-full select-none object-cover"
+                    />
                   </div>
                 </button>
               )
             })}
           </div>
 
-          {/* Caption + Sway toggle + Progress */}
-          <div className="mt-2 flex flex-col items-center text-center gap-2" aria-live="polite">
-            <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+          {/* Centered editorial caption + Sway toggle */}
+          <div className="mt-3 flex flex-col items-center text-center" aria-live="polite">
+            <h3 className="text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
               {active.title}
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {active.caption ? `${active.caption} — tap to open` : "Tap print to open"}
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {active.caption ? `${active.caption} — tap to open` : "Tap to open"}
             </p>
-
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
-              <button
-                type="button"
-                onClick={() => setSway((prev) => !prev)}
-                aria-pressed={sway}
-                className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background px-3 py-1 font-medium text-foreground/85 transition-colors hover:bg-muted cursor-pointer"
-              >
-                <span
-                  className={cn(
-                    "size-2 rounded-full transition-colors",
-                    sway ? "bg-emerald-500" : "bg-muted-foreground/40"
-                  )}
-                  aria-hidden="true"
-                />
-                Sway {sway ? "on" : "off"}
-              </button>
-
-              <div className="inline-flex items-center gap-2 font-mono">
-                <span className="text-foreground font-semibold">
-                  {String(safeCurrent + 1).padStart(2, "0")}
-                </span>
-                <span className="h-px w-6 bg-border" aria-hidden="true" />
-                <span>{String(total).padStart(2, "0")}</span>
-              </div>
-
-              <span className="hidden sm:inline">Drag or use arrows to run the line</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSway((prev) => !prev)}
+              aria-pressed={sway}
+              className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+            >
+              <span
+                className={cn(
+                  "inline-block size-1.5 rounded-full transition-colors",
+                  sway ? "bg-foreground" : "bg-muted-foreground/35"
+                )}
+                aria-hidden="true"
+              />
+              Sway {sway ? "" : "off"}
+            </button>
           </div>
-        </div>
+
+          {/* Bottom progress counter + drag hint */}
+          <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="flex items-center gap-2.5">
+              <span className="text-foreground">{String(safeCurrent + 1).padStart(2, "0")}</span>
+              <i className="block h-px w-8 bg-current opacity-55" aria-hidden="true" />
+              <span>{String(total).padStart(2, "0")}</span>
+            </div>
+            <p>Drag to run the line</p>
+          </div>
+        </>
       ) : (
-        <div className="rounded-3xl border border-border/60 bg-card/30 p-5 sm:p-8">
-          <div className="mb-5">
-            <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+        <div className="mx-auto max-w-3xl py-4">
+          <div className="mb-6">
+            <h3 className="text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
               {title}
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
           </div>
-          <div className="divide-y divide-border/70">
+          <div className="divide-y divide-border/70 border-y border-border/70">
             {prints.map((item, index) => (
               <button
                 key={item.id}
@@ -419,19 +383,19 @@ export function HangingGallery({
                   setCurrent(index)
                   setView("gallery")
                 }}
-                className="group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-muted/40 px-2 rounded-lg cursor-pointer"
+                className="group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-muted/30 px-2 cursor-pointer"
               >
-                <div className="flex items-center gap-4 min-w-0">
-                  <span className="font-mono text-xs text-muted-foreground shrink-0">
+                <div className="flex items-center gap-5 min-w-0">
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <strong className="text-sm sm:text-base font-medium text-foreground truncate">
+                  <strong className="text-base sm:text-lg font-normal text-foreground truncate">
                     {item.title}
                   </strong>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-4 shrink-0">
                   {item.caption && (
-                    <small className="text-xs text-muted-foreground hidden sm:inline">
+                    <small className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground hidden sm:inline">
                       {item.caption}
                     </small>
                   )}
