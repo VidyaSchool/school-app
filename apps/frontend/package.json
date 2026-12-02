@@ -27,7 +27,6 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@monaco-editor/react": "^4.7.0",
     "@neondatabase/serverless": "^1.1.0",
-    "@opennextjs/cloudflare": "^1.20.19",
     "@paper-design/shaders-react": "^0.0.76",
     "@radix-ui/react-radio-group": "^1.4.7",
     "@sentry/browser": "^11.4.0",
@@ -76,6 +75,7 @@
   },
   "devDependencies": {
     "@next/env": "^16.4.6",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4",
     "@types/mdx": "^2.0.14",
     "@types/node": "^20",

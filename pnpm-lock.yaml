@@ -650,9 +650,6 @@ importers:
       '@neondatabase/serverless':
         specifier: ^1.1.0
         version: 1.2.1
-      '@opennextjs/cloudflare':
-        specifier: ^1.20.19
-        version: 1.20.19(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(wrangler@4.170.0(@types/node@20.19.43))
       '@paper-design/shaders-react':
         specifier: ^0.0.76
         version: 0.0.76(@types/react@19.3.0)(react@19.2.4)
@@ -792,6 +789,9 @@ importers:
       '@next/env':
         specifier: ^16.4.6
         version: 16.4.6
+      '@opennextjs/cloudflare':
+        specifier: ^1.20.19
+        version: 1.20.19(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(wrangler@4.170.0(@types/node@20.19.43))
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.5

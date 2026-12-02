@@ -32,8 +32,16 @@ export default function Home() {
       <Header />
       
       <main className="flex-1 flex flex-col">
+        
         <HeroVideo />
+
+        {/* Our Wings Section (full-bleed clothesline stage) */}
+        <InViewRender minHeight="450px" rootMargin="200px 0px" className="w-full">
+          <OurWings />
+        </InViewRender>
+
         <HeroSection offsetHeader={false} />
+
         <SectionSeparator />
 
         {/* About Section with full screen-width background */}
@@ -75,11 +83,6 @@ export default function Home() {
               </div>
             </div>
           </section>
-        </InViewRender>
-
-        {/* Our Wings Section (full-bleed clothesline stage) */}
-        <InViewRender minHeight="450px" rootMargin="200px 0px" className="w-full">
-          <OurWings />
         </InViewRender>
 
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
