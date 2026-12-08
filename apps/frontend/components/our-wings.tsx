@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { HangingGallery, type GalleryItem } from "@/components/hanging-gallery"
-import { Separator } from "@/components/section-separator"
 import { Button } from "@/components/ui/button"
 
 const wingItems: GalleryItem[] = [
@@ -36,14 +35,6 @@ const wingItems: GalleryItem[] = [
 export function OurWings() {
   return (
     <section id="our-wings" className="w-full py-4 md:py-8">
-      <Separator
-        variant="split"
-        design="design-two"
-        title="Our Wings"
-        textTransform="uppercase"
-        className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-5 my-3"
-      />
-
       <HangingGallery
         items={wingItems}
         ariaLabel="Our Wings Hanging Gallery"
