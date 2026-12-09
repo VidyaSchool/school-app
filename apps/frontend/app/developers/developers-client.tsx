@@ -234,7 +234,7 @@ export function DevelopersClient() {
                         SURAJ GOLA
                       </h3>
                       <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 tracking-wide mt-1">
-                        CO-CREATOR & DESIGNER OF VIDYASCHOOL
+                        CREATOR & DESIGNER OF VIDYASCHOOL
                       </p>
                     </div>
 
@@ -309,7 +309,7 @@ export function DevelopersClient() {
                     <div className="relative aspect-square w-full rounded-none overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-md">
                       <Image
                         src="https://avatars.githubusercontent.com/u/142398597?v=4"
-                        alt="Suraj Gola — Lead UI/UX Developer & Co-Creator of VidyaSchool"
+                        alt="Suraj Gola — Lead UI/UX Developer & Creator of VidyaSchool"
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(max-width: 768px) 100vw, 320px"
