@@ -9,7 +9,7 @@ export function BlurImage({ className, alt, onLoad, ...props }: ImageProps) {
   return (
     <Image
       alt={alt || ""}
-      className={`transition-all duration-700 ease-out ${
+      className={`transition-[opacity,transform,filter] duration-700 ease-out ${
         isLoaded
           ? "blur-0 scale-100 opacity-100"
           : "blur-xl scale-105 opacity-40"
@@ -37,7 +37,7 @@ export function BlurImg({ className, alt, style, onLoad, loading = "lazy", decod
           setIsLoaded(true)
         }
       }}
-      className={`transition-all duration-700 ease-out ${
+      className={`transition-[opacity,transform,filter] duration-700 ease-out ${
         isLoaded
           ? "blur-0 scale-100 opacity-100"
           : "blur-xl scale-105 opacity-40"

@@ -39,6 +39,7 @@ export interface SessionContextType {
   hasAnyPermission: (permissions: string[]) => boolean
   hasRole: (role: string | string[]) => boolean
   refreshSession: () => Promise<void>
+  ensureSession: () => void
 
   // Backward compatibility aliases for existing better-auth consumers
   data: { user: UserSession } | null
@@ -174,11 +175,13 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
     await loadSession(true)
   }, [loadSession])
 
-  useEffect(() => {
+  const ensureSession = useCallback(() => {
     if (!hasLoadedRef.current) {
       loadSession(false)
     }
+  }, [loadSession])
 
+  useEffect(() => {
     // Subscribe to auth lifecycle events across browser tabs/components
     const handleAuthRefresh = () => {
       refreshSession()
@@ -291,6 +294,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
       hasAnyPermission,
       hasRole,
       refreshSession,
+      ensureSession,
       data: user ? { user } : null,
       isPending: isLoading,
     }),
@@ -304,6 +308,7 @@ export function SessionProvider({ children, initialSession }: SessionProviderPro
       hasAnyPermission,
       hasRole,
       refreshSession,
+      ensureSession,
     ]
   )
 
@@ -319,5 +324,8 @@ export function useSession(): SessionContextType {
   if (!context) {
     throw new Error("useSession must be used within a SessionProvider")
   }
+  useEffect(() => {
+    context.ensureSession()
+  }, [context])
   return context
 }

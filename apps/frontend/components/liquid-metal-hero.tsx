@@ -16,10 +16,10 @@ const LiquidMetal = dynamic(
 export default function LiquidMetalHero({ active = true }: { active?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isPlaying, setIsPlaying] = useState(true)
-  const [isInView, setIsInView] = useState(true)
+  const [isInView, setIsInView] = useState(false)
   const [isTabVisible, setIsTabVisible] = useState(true)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const [isReady, setIsReady] = useState(true)
+  const [isReady, setIsReady] = useState(false)
   const [logoScale, setLogoScale] = useState(0.40)
 
   // Non-urgent transitions: these state updates are deprioritised so React
@@ -28,7 +28,8 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
 
   useEffect(() => {
     const saved = localStorage.getItem("antigravity_logo_playing")
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const prefersReducedMotion = motionQuery.matches
 
     setReducedMotion(prefersReducedMotion)
     if (prefersReducedMotion) {
@@ -37,7 +38,6 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
       setIsPlaying(saved === "true")
     }
 
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
     const onMotionChange = (event: MediaQueryListEvent) => {
       setReducedMotion(event.matches)
       if (event.matches) setIsPlaying(false)
@@ -49,28 +49,40 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
     document.addEventListener("visibilitychange", onVisibilityChange)
 
     const el = containerRef.current
-    const observer = el
+    // Defer downloading & compiling the heavy WebGL2 shader until near viewport
+    const preloadObserver = el
       ? new IntersectionObserver(
-          ([entry]) => startTransition(() => setIsInView(entry.isIntersecting)),
-          { threshold: 0.15 }
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              startTransition(() => setIsReady(true))
+              preloadObserver?.disconnect()
+            }
+          },
+          { rootMargin: "400px 0px", threshold: 0 }
         )
       : null
-    if (el && observer) observer.observe(el)
+    if (el && preloadObserver) preloadObserver.observe(el)
 
-    const frame = requestAnimationFrame(() => {
-      setIsReady(true)
-    })
+    // Track actual visibility so the WebGL shader pauses (speed=0) when off-screen
+    const viewObserver = el
+      ? new IntersectionObserver(
+          ([entry]) => startTransition(() => setIsInView(entry.isIntersecting)),
+          { threshold: 0.1 }
+        )
+      : null
+    if (el && viewObserver) viewObserver.observe(el)
 
-    const updateScale = () => setLogoScale(window.innerWidth < 640 ? 0.30 : 0.40)
+    const mobileQuery = window.matchMedia("(max-width: 639px)")
+    const updateScale = () => setLogoScale(mobileQuery.matches ? 0.30 : 0.40)
     updateScale()
-    window.addEventListener("resize", updateScale)
+    mobileQuery.addEventListener("change", updateScale)
 
     return () => {
       motionQuery.removeEventListener("change", onMotionChange)
       document.removeEventListener("visibilitychange", onVisibilityChange)
-      observer?.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener("resize", updateScale)
+      preloadObserver?.disconnect()
+      viewObserver?.disconnect()
+      mobileQuery.removeEventListener("change", updateScale)
     }
   }, [])
 
@@ -97,12 +109,12 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"
-          priority
+          loading="lazy"
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
         />
       </div>
 
-      {/* Animated shader — mounted at isReady */}
+      {/* Animated shader — mounted once near viewport */}
       {isReady && (
         <div className="absolute inset-0 z-10 translate-y-0 sm:translate-y-4 lg:translate-y-6">
           <LiquidMetal

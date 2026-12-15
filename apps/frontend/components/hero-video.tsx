@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect, useCallback, useMemo } from "react"
+import Image from "next/image"
 import { Volume2, VolumeX, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -10,7 +11,8 @@ interface HeroVideoProps {
   className?: string
 }
 
-const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=i0-L5cNqhX4"
+const DEFAULT_YOUTUBE_ID = "i0-L5cNqhX4"
+const DEFAULT_YOUTUBE_URL = `https://www.youtube.com/watch?v=${DEFAULT_YOUTUBE_ID}`
 
 function extractYouTubeId(input: string): string {
   const trimmed = input.trim()
@@ -20,7 +22,7 @@ function extractYouTubeId(input: string): string {
   try {
     const url = new URL(trimmed)
     if (url.hostname.includes("youtu.be")) {
-      return url.pathname.replace(/^\/+/, "").split("/")[0] || "i0-L5cNqhX4"
+      return url.pathname.replace(/^\/+/, "").split("/")[0] || DEFAULT_YOUTUBE_ID
     }
     const vParam = url.searchParams.get("v")
     if (vParam) return vParam
@@ -29,7 +31,7 @@ function extractYouTubeId(input: string): string {
   } catch {
     // Fallback to default video ID if input is not a valid URL
   }
-  return "i0-L5cNqhX4"
+  return DEFAULT_YOUTUBE_ID
 }
 
 export function HeroVideo({
@@ -38,8 +40,11 @@ export function HeroVideo({
 }: HeroVideoProps) {
   const containerRef = useRef<HTMLElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const isPausedRef = useRef(false)
   const [isMuted, setIsMuted] = useState(true)
   const [isPaused, setIsPaused] = useState(false)
+  const [shouldLoadPlayer, setShouldLoadPlayer] = useState(false)
+  const [isPlayerLoaded, setIsPlayerLoaded] = useState(false)
 
   const videoId = useMemo(() => extractYouTubeId(src), [src])
 
@@ -59,7 +64,7 @@ export function HeroVideo({
       modestbranding: "1",
       enablejsapi: "1",
     })
-    return `https://www.youtube.com/embed/${videoId}?${params.toString()}`
+    return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`
   }, [videoId])
 
   const sendPlayerCommand = useCallback((func: string, args: unknown[] = []) => {
@@ -71,8 +76,33 @@ export function HeroVideo({
         func,
         args,
       }),
-      "https://www.youtube.com"
+      "https://www.youtube-nocookie.com"
     )
+  }, [])
+
+  // Mount YouTube iframe after initial paint/hydration settles so video streaming does not starve LCP or JS hydration on mobile
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const idleId =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(
+            () => {
+              timer = setTimeout(() => setShouldLoadPlayer(true), 400)
+            },
+            { timeout: 1000 }
+          )
+        : null
+
+    if (idleId === null) {
+      timer = setTimeout(() => setShouldLoadPlayer(true), 800)
+    }
+
+    return () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timer !== null) clearTimeout(timer)
+    }
   }, [])
 
   // Pause video when container is 100% out of viewport to save resources
@@ -82,15 +112,19 @@ export function HeroVideo({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
-            sendPlayerCommand("playVideo")
-            setIsPaused(false)
-          } else {
+            if (isPausedRef.current) {
+              isPausedRef.current = false
+              sendPlayerCommand("playVideo")
+              setIsPaused(false)
+            }
+          } else if (!isPausedRef.current) {
+            isPausedRef.current = true
             sendPlayerCommand("pauseVideo")
             setIsPaused(true)
           }
-        })
+        }
       },
       { threshold: 0 }
     )
@@ -106,6 +140,7 @@ export function HeroVideo({
       sendPlayerCommand(nextMuted ? "mute" : "unMute")
       setIsMuted(nextMuted)
       if (isPaused) {
+        isPausedRef.current = false
         sendPlayerCommand("playVideo")
         setIsPaused(false)
       }
@@ -122,6 +157,7 @@ export function HeroVideo({
 
   // Clicking the container ensures playback resumes if autoplay was delayed or blocked
   const handleContainerClick = useCallback(() => {
+    isPausedRef.current = false
     sendPlayerCommand("playVideo")
     setIsPaused(false)
   }, [sendPlayerCommand])
@@ -136,20 +172,43 @@ export function HeroVideo({
         className
       )}
     >
+      {/* Instant optimized cover poster while YouTube player initializes */}
+      {videoId === DEFAULT_YOUTUBE_ID && (
+        <Image
+          src="/assets/vidyaschool/hero-video-poster.webp"
+          alt=""
+          aria-hidden="true"
+          fill
+          priority
+          sizes="100vw"
+          quality={75}
+          className={cn(
+            "pointer-events-none object-cover transition-opacity duration-500",
+            isPlayerLoaded ? "opacity-0" : "opacity-100"
+          )}
+        />
+      )}
+
       {/* Full-screen YouTube Video Player (cover-scaled, interaction-locked to hide YouTube UI) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <iframe
-          ref={iframeRef}
-          src={embedSrc}
-          title="Vidya School Showcase Video"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          onLoad={() => {
-            sendPlayerCommand("mute")
-            sendPlayerCommand("playVideo")
-          }}
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0"
-        />
+        {shouldLoadPlayer && (
+          <iframe
+            ref={iframeRef}
+            src={embedSrc}
+            title="Vidya School Showcase Video"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            onLoad={() => {
+              setIsPlayerLoaded(true)
+              sendPlayerCommand("mute")
+              sendPlayerCommand("playVideo")
+            }}
+            className={cn(
+              "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0 transition-opacity duration-500",
+              isPlayerLoaded ? "opacity-100" : "opacity-0"
+            )}
+          />
+        )}
       </div>
 
       {/* Subtle bottom gradient overlay for smooth transition to hero section */}

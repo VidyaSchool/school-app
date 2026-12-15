@@ -1,5 +1,6 @@
 "use client"
 
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, useSpring, useTransform, type MotionValue } from "framer-motion"
@@ -10,7 +11,6 @@ interface GalleryCardProps {
   item: GalleryItem
   index: number
   globalIndex: number
-  isPriority: boolean
   cardWidth: number
   step: number
   viewportWidth: number
@@ -31,7 +31,6 @@ export function GalleryCard({
   item,
   index,
   globalIndex,
-  isPriority,
   cardWidth,
   step,
   viewportWidth,
@@ -46,9 +45,9 @@ export function GalleryCard({
 
   // Slight per-card stagger factor so adjacent prints swing organically
   const staggerFactor = 0.85 + seededUnit(index, 3) * 0.35
-  const windDuration = 3.8 + seededUnit(index, 4) * 1.8
-  const windDelay = -(seededUnit(index, 5) * 3)
-  const windAngle = 1.1 + seededUnit(index, 6) * 0.6
+  const windDuration = (3.8 + seededUnit(index, 4) * 1.8).toFixed(2)
+  const windDelay = (-(seededUnit(index, 5) * 3)).toFixed(2)
+  const windAngle = (1.1 + seededUnit(index, 6) * 0.6).toFixed(2)
 
   // Keep each clothespin attached right on the curved wire as the track moves
   // Matches wire SVG at top-4 (16px): M 0 10 Q 720 74 1440 10 -> y(t) = 16 + 10 + 128*t*(1-t)
@@ -73,31 +72,19 @@ export function GalleryCard({
 
   const cardHeight = Math.round(cardWidth * (4 / 3))
 
+  const swayStyle = {
+    width: cardWidth,
+    height: cardHeight,
+    transformOrigin: "top center",
+    "--wind-angle": `${windAngle}deg`,
+    "--wind-duration": `${windDuration}s`,
+    "--wind-delay": `${windDelay}s`,
+  } as CSSProperties
+
   const frame = (
-    <motion.div
-      style={{
-        width: cardWidth,
-        height: cardHeight,
-        transformOrigin: "top center",
-      }}
-      animate={
-        prefersReducedMotion
-          ? undefined
-          : {
-              rotate: [-windAngle, windAngle, -windAngle],
-            }
-      }
-      transition={
-        prefersReducedMotion
-          ? undefined
-          : {
-              duration: windDuration,
-              delay: windDelay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }
-      }
-      className="relative rounded-[2px] bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.18)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+    <div
+      style={swayStyle}
+      className="gallery-wind-sway relative rounded-[2px] bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.18)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
     >
       <Clothespin />
       <div className="relative h-full w-full overflow-hidden rounded-[2px]">
@@ -105,13 +92,14 @@ export function GalleryCard({
           src={item.src}
           alt={item.alt}
           fill
-          priority={isPriority}
+          loading="lazy"
+          quality={75}
           sizes={`(max-width: 639px) 150px, ${cardWidth}px`}
           draggable={false}
           className="select-none object-cover"
         />
       </div>
-    </motion.div>
+    </div>
   )
 
   return (

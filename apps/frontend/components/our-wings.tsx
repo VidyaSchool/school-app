@@ -1,8 +1,8 @@
-"use client"
-
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { HangingGallery, type GalleryItem } from "@/components/hanging-gallery"
+import type { GalleryItem } from "@/types/gallery"
+import { InViewRender } from "@/components/in-view-render"
+import { LazyHangingGallery } from "@/components/lazy-hanging-gallery"
 import { Button } from "@/components/ui/button"
 
 const wingItems: GalleryItem[] = [
@@ -35,10 +35,18 @@ const wingItems: GalleryItem[] = [
 export function OurWings() {
   return (
     <section id="our-wings" className="w-full py-4 md:py-8">
-      <HangingGallery
-        items={wingItems}
-        ariaLabel="Our Wings Hanging Gallery"
-      />
+      <InViewRender
+        defer
+        minHeight="420px"
+        rootMargin="100px 0px"
+        fallback={<div className="my-6 sm:my-10 h-[330px] sm:h-[420px] w-full" aria-hidden="true" />}
+        className="w-full"
+      >
+        <LazyHangingGallery
+          items={wingItems}
+          ariaLabel="Our Wings Hanging Gallery"
+        />
+      </InViewRender>
 
       {/* Footer Link to Full Academic Curriculum */}
       <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8 flex items-center justify-center mt-6 sm:mt-8">

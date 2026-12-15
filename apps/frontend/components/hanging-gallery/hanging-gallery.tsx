@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import type { HangingGalleryProps } from "@/types/gallery"
@@ -33,6 +34,19 @@ export function HangingGallery({
     speed,
   })
 
+  const [isVisible, setIsVisible] = useState(true)
+
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: "100px 0px", threshold: 0 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [stageRef])
+
   if (items.length === 0) return null
 
   const copyCount = items.length < 6 ? 4 : 3
@@ -48,6 +62,7 @@ export function HangingGallery({
       onKeyDown={onKeyDown}
       className={cn(
         "relative my-6 sm:my-10 h-[330px] sm:h-[420px] w-full overflow-hidden bg-transparent select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
+        !isVisible && "hanging-stage-paused",
         className
       )}
     >
@@ -85,7 +100,6 @@ export function HangingGallery({
               item={item}
               index={idx}
               globalIndex={copyIdx * items.length + idx}
-              isPriority={copyIdx === 0 && idx < 3}
               cardWidth={resolvedCardWidth}
               step={step}
               viewportWidth={viewportWidth}

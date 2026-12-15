@@ -89,3 +89,27 @@
     transition: none;
   }
 }
+
+@keyframes gallery-wind-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--wind-angle, 1.3deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--wind-angle, 1.3deg));
+  }
+}
+
+.gallery-wind-sway {
+  animation: gallery-wind-sway var(--wind-duration, 4.5s) ease-in-out var(--wind-delay, 0s) infinite;
+}
+
+.hanging-stage-paused .gallery-wind-sway {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-wind-sway {
+    animation: none;
+  }
+}

@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "any",
     icons: [
       {
-        src: "/assets/vidyaschool/Logo/restored_no_title_no_bg.png",
+        src: "/assets/vidyaschool/Logo/restored_no_title_no_bg_512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",

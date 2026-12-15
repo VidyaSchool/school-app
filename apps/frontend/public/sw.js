@@ -1,4 +1,4 @@
-const CACHE_NAME = "vidyaschool-cache-v3"
+const CACHE_NAME = "vidyaschool-cache-v4"
 const ASSETS_TO_CACHE = [
   "/favicon.ico",
   "/assets/vidyaschool/Logo/vidyaSG_no_bg.png",
@@ -55,18 +55,20 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Fetch new version in background (stale-while-revalidate)
-        fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, networkResponse)
-              })
-            }
-          })
-          .catch(() => {
-            /* ignore background fetch errors */
-          })
+        // Content-hashed Next.js chunks are immutable — skip redundant background fetches
+        if (!url.includes("/_next/static/")) {
+          fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse.status === 200) {
+                caches.open(CACHE_NAME).then((cache) => {
+                  cache.put(event.request, networkResponse)
+                })
+              }
+            })
+            .catch(() => {
+              /* ignore background fetch errors */
+            })
+        }
 
         return cachedResponse
       }
