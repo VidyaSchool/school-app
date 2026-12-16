@@ -65,7 +65,7 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${googleSansFlex.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${googleSansFlex.variable} ${geistSans.variable} ${geistMono.variable} min-h-full antialiased`}
     >
       <head>
         <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />

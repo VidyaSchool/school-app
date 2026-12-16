@@ -37,8 +37,24 @@ export function OurWings() {
     <section id="our-wings" className="w-full py-4 md:py-8">
       <InViewRender
         defer
-        rootMargin="120px 0px"
-        fallback={<div className="my-6 sm:my-10 h-[330px] sm:h-[420px] w-full" aria-hidden="true" />}
+        rootMargin="480px 0px"
+        fallback={
+          <div className="relative my-6 sm:my-10 h-[330px] sm:h-[420px] w-full overflow-hidden" aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 80"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 top-4 z-10 h-20 w-full text-foreground/45"
+            >
+              <path
+                d="M 0 10 Q 720 74 1440 10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+        }
         className="w-full"
       >
         <LazyHangingGallery

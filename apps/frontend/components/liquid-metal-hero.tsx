@@ -63,14 +63,14 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
               if (typeof window.requestIdleCallback === "function") {
                 idleHandle = window.requestIdleCallback(
                   () => startTransition(() => setIsReady(true)),
-                  { timeout: 300 }
+                  { timeout: 400 }
                 )
               } else {
-                idleHandle = setTimeout(() => startTransition(() => setIsReady(true)), 120)
+                idleHandle = setTimeout(() => startTransition(() => setIsReady(true)), 160)
               }
             }
           },
-          { rootMargin: "250px 0px", threshold: 0 }
+          { rootMargin: "0px", threshold: 0.05 }
         )
       : null
     if (el && preloadObserver) preloadObserver.observe(el)
@@ -139,6 +139,8 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
           <LiquidMetal
             width="100%"
             height="100%"
+            minPixelRatio={1}
+            maxPixelCount={409600}
             image={LOGO_SRC}
             colorBack="#00000000"
             colorTint="#e11d48"

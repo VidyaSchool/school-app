@@ -80,22 +80,35 @@ export function HeroVideo({
     )
   }, [])
 
-  // Activate YouTube embed on intentional interaction (tap/click on hero or desktop pointer movement while visible)
-  // Avoid triggering on mobile touchstart/scroll so scrolling past the hero never downloads 5 MB of YouTube video mid-scroll
+  const pendingDesktopReturnRef = useRef(false)
+
+  // Activate YouTube embed on intentional interaction (tap/click on hero or desktop pointer movement while resting on hero)
+  // Avoid triggering mid-scroll on mobile or during instant desktop scroll-away so scrolling past HeroVideo into Our Wings stays glitch-free
   useEffect(() => {
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches
+    const isFinePointer =
+      window.matchMedia("(pointer: fine)").matches ||
+      (window.matchMedia("(any-pointer: fine)").matches &&
+        window.matchMedia("(any-hover: hover)").matches)
     if (!isFinePointer) return
 
+    let settleTimer: ReturnType<typeof setTimeout> | null = null
     const onDesktopInteract = () => {
-      if (!isPausedRef.current) {
-        setShouldLoadPlayer(true)
-      }
+      if (settleTimer) clearTimeout(settleTimer)
+      settleTimer = setTimeout(() => {
+        if (!isPausedRef.current) {
+          setShouldLoadPlayer(true)
+          pendingDesktopReturnRef.current = false
+        } else {
+          pendingDesktopReturnRef.current = true
+        }
+      }, 120)
     }
     const opts: AddEventListenerOptions = { once: true, passive: true }
     window.addEventListener("pointermove", onDesktopInteract, opts)
     window.addEventListener("keydown", onDesktopInteract, opts)
 
     return () => {
+      if (settleTimer) clearTimeout(settleTimer)
       window.removeEventListener("pointermove", onDesktopInteract)
       window.removeEventListener("keydown", onDesktopInteract)
     }
@@ -112,7 +125,12 @@ export function HeroVideo({
           if (entry.isIntersecting) {
             if (isPausedRef.current) {
               isPausedRef.current = false
-              sendPlayerCommand("playVideo")
+              if (pendingDesktopReturnRef.current) {
+                pendingDesktopReturnRef.current = false
+                setShouldLoadPlayer(true)
+              } else {
+                sendPlayerCommand("playVideo")
+              }
               setIsPaused(false)
             }
           } else if (!isPausedRef.current) {
@@ -166,7 +184,7 @@ export function HeroVideo({
       aria-label="Vidya School Showcase Video"
       onClick={handleContainerClick}
       className={cn(
-        "relative w-full h-[100svh] min-h-[100svh] md:h-[100dvh] md:min-h-[100dvh] overflow-hidden bg-black select-none -mt-[66px] md:-mt-[72px] z-0",
+        "relative w-full h-[100svh] min-h-[100svh] overflow-hidden bg-black select-none -mt-[66px] md:-mt-[72px] z-0",
         className
       )}
     >
@@ -201,10 +219,14 @@ export function HeroVideo({
             onLoad={() => {
               setIsPlayerLoaded(true)
               sendPlayerCommand("mute")
-              sendPlayerCommand("playVideo")
+              if (!isPausedRef.current) {
+                sendPlayerCommand("playVideo")
+              } else {
+                sendPlayerCommand("pauseVideo")
+              }
             }}
             className={cn(
-              "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78svh)] md:w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0 transition-opacity duration-500",
+              "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78svh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0 transition-opacity duration-500",
               isPlayerLoaded ? "opacity-100" : "opacity-0"
             )}
           />

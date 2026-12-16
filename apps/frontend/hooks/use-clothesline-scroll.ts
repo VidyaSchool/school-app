@@ -29,7 +29,9 @@ export function useClotheslineScroll({
       : false
   )
   const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1280
+    typeof document !== "undefined"
+      ? document.documentElement.clientWidth || window.innerWidth
+      : 1280
   )
 
   const stageRef = useRef<HTMLElement>(null)

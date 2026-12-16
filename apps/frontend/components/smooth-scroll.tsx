@@ -18,8 +18,12 @@ export function SmoothScroll({ children }: SmoothScrollProps = {}) {
     if (prefersReducedMotion) return
 
     // Native touch momentum scrolling on mobile/tablet is hardware-composited;
-    // avoid loading Lenis on coarse-pointer devices where smoothWheel doesn't apply.
-    if (!window.matchMedia("(pointer: fine)").matches) return
+    // avoid loading Lenis on touch-only coarse-pointer devices where smoothWheel doesn't apply.
+    const hasFinePointer =
+      window.matchMedia("(pointer: fine)").matches ||
+      (window.matchMedia("(any-pointer: fine)").matches &&
+        window.matchMedia("(any-hover: hover)").matches)
+    if (!hasFinePointer) return
 
     // Documentation and dashboard pages have independent nested scroll areas
     const isDocs = pathname?.startsWith("/docs")
@@ -114,7 +118,16 @@ export function SmoothScroll({ children }: SmoothScrollProps = {}) {
       }
     }
 
-    // Defer Lenis setup until actual user scroll intent so initial load & idle windows have zero Lenis JS overhead
+    // Warm Lenis in idle / first desktop pointer move so wheel scroll is already handled cleanly before scrolling starts
+    let idleHandle: number | ReturnType<typeof setTimeout> | null = null
+    const scheduleIdleInit = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleHandle = window.requestIdleCallback(() => initLenis(), { timeout: 800 })
+      } else {
+        idleHandle = setTimeout(() => initLenis(), 200)
+      }
+    }
+
     const onFirstScrollInput = () => {
       initLenis()
     }
@@ -131,6 +144,12 @@ export function SmoothScroll({ children }: SmoothScrollProps = {}) {
         initLenis()
       }
     }
+    if (document.readyState === "complete") {
+      scheduleIdleInit()
+    } else {
+      window.addEventListener("load", scheduleIdleInit, { once: true })
+    }
+    window.addEventListener("pointermove", onFirstScrollInput, { passive: true, once: true })
     window.addEventListener("wheel", onFirstScrollInput, { passive: true, once: true })
     window.addEventListener("touchmove", onFirstScrollInput, { passive: true, once: true })
     window.addEventListener("scroll", onFirstScrollInput, { passive: true, once: true })
@@ -138,6 +157,15 @@ export function SmoothScroll({ children }: SmoothScrollProps = {}) {
 
     return () => {
       cancelled = true
+      window.removeEventListener("load", scheduleIdleInit)
+      if (idleHandle !== null) {
+        if (typeof window.cancelIdleCallback === "function" && typeof idleHandle === "number") {
+          window.cancelIdleCallback(idleHandle)
+        } else {
+          clearTimeout(idleHandle)
+        }
+      }
+      window.removeEventListener("pointermove", onFirstScrollInput)
       window.removeEventListener("wheel", onFirstScrollInput)
       window.removeEventListener("touchmove", onFirstScrollInput)
       window.removeEventListener("scroll", onFirstScrollInput)

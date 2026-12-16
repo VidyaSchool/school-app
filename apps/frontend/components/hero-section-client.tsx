@@ -17,7 +17,8 @@ function HeroStaticIllustration() {
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"
-          loading="lazy"
+          loading="eager"
+          fetchPriority="low"
           quality={75}
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
         />
