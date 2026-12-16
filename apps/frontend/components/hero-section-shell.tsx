@@ -1,12 +1,14 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import dynamic from "next/dynamic"
-
-const HeroSectionClient = dynamic(
-  () => import("@/components/hero-section-client").then((m) => m.HeroSection),
-  { ssr: false }
-)
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ComponentType,
+  type ReactNode,
+} from "react"
+import type { HeroSectionProps } from "@/components/hero-section"
 
 interface HeroSectionShellProps {
   offsetHeader?: boolean
@@ -20,28 +22,42 @@ export function HeroSectionShell({
   fallback,
 }: HeroSectionShellProps) {
   const gateRef = useRef<HTMLDivElement>(null)
-  const [shouldMountInteractive, setShouldMountInteractive] = useState(false)
+  const [InteractiveHero, setInteractiveHero] =
+    useState<ComponentType<HeroSectionProps> | null>(null)
+  const [, startTransition] = useTransition()
 
   useEffect(() => {
     const el = gateRef.current
     if (!el) return
 
+    let cancelled = false
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldMountInteractive(true)
-          observer.disconnect()
-        }
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+
+        // Keep static SSR fallback rendered until the interactive chunk finishes loading
+        import("@/components/hero-section-client")
+          .then((mod) => {
+            if (cancelled) return
+            startTransition(() => {
+              setInteractiveHero(() => mod.HeroSection)
+            })
+          })
+          .catch(() => {})
       },
-      { rootMargin: "150px 0px", threshold: 0 }
+      { rootMargin: "250px 0px", threshold: 0 }
     )
 
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      cancelled = true
+      observer.disconnect()
+    }
   }, [])
 
-  if (shouldMountInteractive) {
-    return <HeroSectionClient offsetHeader={offsetHeader} className={className} />
+  if (InteractiveHero) {
+    return <InteractiveHero offsetHeader={offsetHeader} className={className} />
   }
 
   return <div ref={gateRef}>{fallback}</div>

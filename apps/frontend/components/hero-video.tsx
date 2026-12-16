@@ -80,22 +80,24 @@ export function HeroVideo({
     )
   }, [])
 
-  // Activate YouTube embed on first real user interaction so initial page load has zero third-party cookies, zero 5 MB video payload, and zero main-thread blocking
+  // Activate YouTube embed on intentional interaction (tap/click on hero or desktop pointer movement while visible)
+  // Avoid triggering on mobile touchstart/scroll so scrolling past the hero never downloads 5 MB of YouTube video mid-scroll
   useEffect(() => {
-    const activatePlayer = () => setShouldLoadPlayer(true)
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches
+    if (!isFinePointer) return
+
+    const onDesktopInteract = () => {
+      if (!isPausedRef.current) {
+        setShouldLoadPlayer(true)
+      }
+    }
     const opts: AddEventListenerOptions = { once: true, passive: true }
-    window.addEventListener("pointerdown", activatePlayer, opts)
-    window.addEventListener("touchstart", activatePlayer, opts)
-    window.addEventListener("wheel", activatePlayer, opts)
-    window.addEventListener("scroll", activatePlayer, opts)
-    window.addEventListener("keydown", activatePlayer, opts)
+    window.addEventListener("pointermove", onDesktopInteract, opts)
+    window.addEventListener("keydown", onDesktopInteract, opts)
 
     return () => {
-      window.removeEventListener("pointerdown", activatePlayer)
-      window.removeEventListener("touchstart", activatePlayer)
-      window.removeEventListener("wheel", activatePlayer)
-      window.removeEventListener("scroll", activatePlayer)
-      window.removeEventListener("keydown", activatePlayer)
+      window.removeEventListener("pointermove", onDesktopInteract)
+      window.removeEventListener("keydown", onDesktopInteract)
     }
   }, [])
 
@@ -164,7 +166,7 @@ export function HeroVideo({
       aria-label="Vidya School Showcase Video"
       onClick={handleContainerClick}
       className={cn(
-        "relative w-full h-screen h-[100dvh] min-h-[100dvh] overflow-hidden bg-black select-none -mt-[66px] md:-mt-[72px] z-0",
+        "relative w-full h-[100svh] min-h-[100svh] md:h-[100dvh] md:min-h-[100dvh] overflow-hidden bg-black select-none -mt-[66px] md:-mt-[72px] z-0",
         className
       )}
     >
@@ -202,7 +204,7 @@ export function HeroVideo({
               sendPlayerCommand("playVideo")
             }}
             className={cn(
-              "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0 transition-opacity duration-500",
+              "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78svh)] md:w-[max(100%,177.78dvh)] h-[max(100%,56.25vw)] min-w-full min-h-full border-0 transition-opacity duration-500",
               isPlayerLoaded ? "opacity-100" : "opacity-0"
             )}
           />

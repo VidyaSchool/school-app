@@ -17,6 +17,10 @@ export function SmoothScroll({ children }: SmoothScrollProps = {}) {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (prefersReducedMotion) return
 
+    // Native touch momentum scrolling on mobile/tablet is hardware-composited;
+    // avoid loading Lenis on coarse-pointer devices where smoothWheel doesn't apply.
+    if (!window.matchMedia("(pointer: fine)").matches) return
+
     // Documentation and dashboard pages have independent nested scroll areas
     const isDocs = pathname?.startsWith("/docs")
     if (isDocs) {

@@ -538,7 +538,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
                             sizes="(max-width: 1023px) 100vw, 1px"
                             quality={75}
                             className="object-cover"
-                            loading="eager"
+                            loading={idx <= 1 ? "eager" : "lazy"}
                           />
                         )}
                       </div>
@@ -554,7 +554,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
                           sizes="(min-width: 1024px) 1416px, 1px"
                           quality={75}
                           className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-                          loading="eager"
+                          loading={idx <= 1 ? "eager" : "lazy"}
                         />
                       )}
 

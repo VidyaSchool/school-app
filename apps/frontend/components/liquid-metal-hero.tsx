@@ -53,16 +53,24 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
     document.addEventListener("visibilitychange", onVisibilityChange)
 
     const el = containerRef.current
-    // Defer downloading & compiling the heavy WebGL2 shader until near viewport
+    let idleHandle: number | ReturnType<typeof setTimeout> | null = null
+    // Defer downloading & compiling the heavy WebGL2 shader until near viewport and main thread has an idle slot
     const preloadObserver = el
       ? new IntersectionObserver(
           ([entry]) => {
             if (entry.isIntersecting) {
-              startTransition(() => setIsReady(true))
               preloadObserver?.disconnect()
+              if (typeof window.requestIdleCallback === "function") {
+                idleHandle = window.requestIdleCallback(
+                  () => startTransition(() => setIsReady(true)),
+                  { timeout: 300 }
+                )
+              } else {
+                idleHandle = setTimeout(() => startTransition(() => setIsReady(true)), 120)
+              }
             }
           },
-          { rootMargin: "400px 0px", threshold: 0 }
+          { rootMargin: "250px 0px", threshold: 0 }
         )
       : null
     if (el && preloadObserver) preloadObserver.observe(el)
@@ -86,6 +94,13 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
       preloadObserver?.disconnect()
       viewObserver?.disconnect()
       mobileQuery.removeEventListener("change", updateScale)
+      if (idleHandle !== null) {
+        if (typeof window.cancelIdleCallback === "function" && typeof idleHandle === "number") {
+          window.cancelIdleCallback(idleHandle)
+        } else {
+          clearTimeout(idleHandle)
+        }
+      }
     }
   }, [])
 
