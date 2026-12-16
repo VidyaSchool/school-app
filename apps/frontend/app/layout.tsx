@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   title: "VidyaSchool | Empowering Minds, Shaping Futures",
   description: "Welcome to VidyaSchool, a premier educational portal dedicated to academic excellence, STEM innovation, and holistic student growth through co-curricular arts.",
   keywords: ["VidyaSchool", "school portal", "academics", "STEM education", "performing arts", "student portal", "teacher portal"],
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/assets/vidyaschool/Logo/vidyaSG_no_bg.png?v=2",
     shortcut: "/assets/vidyaschool/Logo/vidyaSG_no_bg.png?v=2",
