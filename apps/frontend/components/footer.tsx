@@ -211,11 +211,11 @@ export function Footer() {
 
         </div>
 
-        {/* Giant Footer Watermark */}
-        <div className="mt-16 md:mt-24 select-none">
-          <h2 className="text-center font-bold tracking-tighter text-foreground/20 dark:text-foreground/10 text-4xl sm:text-6xl md:text-[8rem] lg:text-[10rem] xl:text-[12rem] leading-none">
+        {/* Giant Decorative Footer Watermark */}
+        <div className="mt-16 md:mt-24 select-none" aria-hidden="true">
+          <p className="text-center font-bold tracking-tighter text-foreground/48 dark:text-foreground/35 text-4xl sm:text-6xl md:text-[8rem] lg:text-[10rem] xl:text-[12rem] leading-none">
             VIDYA School
-          </h2>
+          </p>
         </div>
 
         {/* Bottom copyright section */}

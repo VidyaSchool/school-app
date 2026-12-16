@@ -6,10 +6,10 @@ import type Lenis from "lenis"
 import { usePathname } from "next/navigation"
 
 interface SmoothScrollProps {
-  children: React.ReactNode
+  children?: React.ReactNode
 }
 
-export function SmoothScroll({ children }: SmoothScrollProps) {
+export function SmoothScroll({ children }: SmoothScrollProps = {}) {
   const lenisRef = useRef<Lenis | null>(null)
   const pathname = usePathname()
 
@@ -36,7 +36,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
     const initLenis = async () => {
       if (cancelled || lenisRef.current) return
-      const { default: LenisCtor } = await import("lenis")
+      const [{ default: LenisCtor }] = await Promise.all([
+        import("lenis"),
+        import("lenis/dist/lenis.css"),
+      ])
       if (cancelled || lenisRef.current) return
 
       const lenis = new LenisCtor({
@@ -107,29 +110,34 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       }
     }
 
-    // Defer Lenis setup until first scroll input or long idle so it never contends with initial hydration
+    // Defer Lenis setup until actual user scroll intent so initial load & idle windows have zero Lenis JS overhead
     const onFirstScrollInput = () => {
       initLenis()
     }
+    const onScrollKey = (e: KeyboardEvent) => {
+      if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === "Home" ||
+        e.key === "End" ||
+        e.key === " "
+      ) {
+        initLenis()
+      }
+    }
     window.addEventListener("wheel", onFirstScrollInput, { passive: true, once: true })
-    window.addEventListener("touchstart", onFirstScrollInput, { passive: true, once: true })
+    window.addEventListener("touchmove", onFirstScrollInput, { passive: true, once: true })
     window.addEventListener("scroll", onFirstScrollInput, { passive: true, once: true })
-
-    const idleHandle =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(() => initLenis(), { timeout: 6000 })
-        : window.setTimeout(() => initLenis(), 6000)
+    window.addEventListener("keydown", onScrollKey, { passive: true, once: true })
 
     return () => {
       cancelled = true
       window.removeEventListener("wheel", onFirstScrollInput)
-      window.removeEventListener("touchstart", onFirstScrollInput)
+      window.removeEventListener("touchmove", onFirstScrollInput)
       window.removeEventListener("scroll", onFirstScrollInput)
-      if (typeof window.cancelIdleCallback === "function" && typeof idleHandle === "number") {
-        window.cancelIdleCallback(idleHandle)
-      } else {
-        clearTimeout(idleHandle)
-      }
+      window.removeEventListener("keydown", onScrollKey)
       if (rafId !== null) {
         cancelAnimationFrame(rafId)
         rafId = null
@@ -149,7 +157,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     }
   }, [pathname])
 
-  return <>{children}</>
+  return children ? <>{children}</> : null
 }
 
 export default SmoothScroll

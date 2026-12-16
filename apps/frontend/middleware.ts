@@ -35,7 +35,7 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), browsing-topics=()')
   res.headers.set('X-Permitted-Cross-Domain-Policies', 'none')
-  res.headers.set('X-XSS-Protection', '1; mode=block')
+  res.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
   return res
 }
 

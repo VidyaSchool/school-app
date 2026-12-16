@@ -68,9 +68,7 @@ export default async function RootLayout({
       className={`${googleSansFlex.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <link rel="preconnect" href="https://i.ytimg.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
-        <link rel="dns-prefetch" href="https://www.youtube.com" />
       </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <ThemeProvider
@@ -81,9 +79,8 @@ export default async function RootLayout({
           <SessionProvider>
             <PWARegister />
             <LazySearchHost />
-            <SmoothScroll>
-              {children}
-            </SmoothScroll>
+            {children}
+            <SmoothScroll />
             {isVercel && <Analytics />}
             <LazyToaster />
           </SessionProvider>

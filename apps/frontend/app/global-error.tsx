@@ -1,6 +1,5 @@
 "use client";
 
-import * as Sentry from "@sentry/browser";
 import NextError from "next/error";
 import { useEffect } from "react";
 
@@ -10,7 +9,9 @@ export default function GlobalError({
   error: Error & { digest?: string };
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    import("@sentry/browser")
+      .then((Sentry) => Sentry.captureException(error))
+      .catch(() => {});
   }, [error]);
 
   return (

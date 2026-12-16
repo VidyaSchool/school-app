@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
+import "@/app/hanging-gallery.css"
 import { cn } from "@/lib/utils"
 import type { HangingGalleryProps } from "@/types/gallery"
 import { useClotheslineScroll } from "@/hooks/use-clothesline-scroll"

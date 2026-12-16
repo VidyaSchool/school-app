@@ -1,14 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { InViewRender } from "@/components/in-view-render"
 import { Button } from "@/components/ui/button"
 
 /** Home page Mobile App section showcasing app mockups and download link. */
 export function MobileAppSection() {
   return (
     <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-      <InViewRender minHeight="450px" rootMargin="250px 0px">
-        <section id="mobile-app" className="w-full mt-16 md:mt-24 pt-8 pb-16 md:pb-24 mb-8">
+      <section id="mobile-app" className="w-full mt-16 md:mt-24 pt-8 pb-16 md:pb-24 mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             {/* Left — mockup cluster */}
             <div className="flex items-center justify-center select-none">
@@ -73,13 +71,12 @@ export function MobileAppSection() {
                 </Link>
               </Button>
 
-              <p className="text-[11px] text-muted-foreground/50">
+              <p className="text-[11px] text-muted-foreground">
                 Free to download · Available for Android 8+ &amp; iOS 14+
               </p>
             </div>
           </div>
-        </section>
-      </InViewRender>
+      </section>
     </div>
   )
 }

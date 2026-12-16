@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition, useCallback } from "react"
 import dynamic from "next/dynamic"
-import { BlurImage } from "@/components/blur-image"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Play, Pause } from "lucide-react"
 
@@ -104,12 +104,13 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
     <div ref={containerRef} className="relative h-full w-full flex items-center justify-center translate-x-0 lg:translate-x-6">
       {/* Background Illustration behind logo */}
       <div className="absolute inset-0 pointer-events-none select-none z-0 flex items-center justify-center">
-        <BlurImage
+        <Image
           src="/assets/illustrations/hero_section.png"
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"
           loading="lazy"
+          quality={75}
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
         />
       </div>

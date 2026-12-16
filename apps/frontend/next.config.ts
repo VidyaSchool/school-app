@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
         hostname: 'images.unsplash.com',
       },
     ],
-    qualities: [75, 85],
+    qualities: [70, 75, 85],
   },
   experimental: {
     optimizePackageImports: [
@@ -172,8 +172,8 @@ const nextConfig: NextConfig = {
             value: 'none',
           },
           {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin-allow-popups',
           },
         ],
       },

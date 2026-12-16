@@ -12,17 +12,13 @@ export function LazyToaster() {
   const [ready, setReady] = React.useState(false)
 
   React.useEffect(() => {
-    const schedule =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(() => setReady(true), { timeout: 3000 })
-        : window.setTimeout(() => setReady(true), 1500)
+    const activate = () => setReady(true)
+    window.addEventListener("pointerdown", activate, { once: true, passive: true })
+    window.addEventListener("keydown", activate, { once: true, passive: true })
 
     return () => {
-      if (typeof window.cancelIdleCallback === "function" && typeof schedule === "number") {
-        window.cancelIdleCallback(schedule)
-      } else {
-        clearTimeout(schedule)
-      }
+      window.removeEventListener("pointerdown", activate)
+      window.removeEventListener("keydown", activate)
     }
   }, [])
 

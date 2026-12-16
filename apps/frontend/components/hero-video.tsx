@@ -80,24 +80,41 @@ export function HeroVideo({
     )
   }, [])
 
-  // Mount YouTube iframe after initial paint/hydration settles so video streaming does not starve LCP or JS hydration on mobile
+  // Mount YouTube iframe after page load & idle so video streaming never competes with LCP or initial hydration
   useEffect(() => {
+    let cancelled = false
     let timer: ReturnType<typeof setTimeout> | null = null
-    const idleId =
-      typeof window.requestIdleCallback === "function"
-        ? window.requestIdleCallback(
-            () => {
-              timer = setTimeout(() => setShouldLoadPlayer(true), 400)
-            },
-            { timeout: 1000 }
-          )
-        : null
+    let idleId: number | null = null
 
-    if (idleId === null) {
-      timer = setTimeout(() => setShouldLoadPlayer(true), 800)
+    const schedulePlayer = () => {
+      if (cancelled) return
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(
+          () => {
+            if (!cancelled) {
+              timer = setTimeout(() => {
+                if (!cancelled) setShouldLoadPlayer(true)
+              }, 300)
+            }
+          },
+          { timeout: 1500 }
+        )
+      } else {
+        timer = setTimeout(() => {
+          if (!cancelled) setShouldLoadPlayer(true)
+        }, 600)
+      }
+    }
+
+    if (document.readyState === "complete") {
+      schedulePlayer()
+    } else {
+      window.addEventListener("load", schedulePlayer, { once: true })
     }
 
     return () => {
+      cancelled = true
+      window.removeEventListener("load", schedulePlayer)
       if (idleId !== null && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleId)
       }
@@ -180,8 +197,9 @@ export function HeroVideo({
           aria-hidden="true"
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
-          quality={75}
+          quality={70}
           className={cn(
             "pointer-events-none object-cover transition-opacity duration-500",
             isPlayerLoaded ? "opacity-0" : "opacity-100"
@@ -194,6 +212,7 @@ export function HeroVideo({
         {shouldLoadPlayer && (
           <iframe
             ref={iframeRef}
+            {...({ credentialless: "" } as Record<string, string>)}
             src={embedSrc}
             title="Vidya School Showcase Video"
             allow="autoplay; encrypted-media; picture-in-picture"

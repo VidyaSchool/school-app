@@ -1,11 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
+import { useState, useEffect, useSyncExternalStore } from "react"
+import Image from "next/image"
 import { createPortal } from "react-dom"
-import { X, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
-import { BlurImage, BlurImg } from "@/components/blur-image"
+import { X, ChevronLeft, ChevronRight } from "lucide-react"
+import { BlurImg } from "@/components/blur-image"
 import { Button } from "@/components/ui/button"
+
+const emptySubscribe = () => () => {}
 
 interface SchoolImage {
   src: string
@@ -58,11 +60,11 @@ const images: SchoolImage[] = [
 
 export default function SchoolGallery() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   useEffect(() => {
     if (activeIndex === null) return
@@ -95,7 +97,7 @@ export default function SchoolGallery() {
               }`}
               onClick={() => setActiveIndex(i)}
             >
-              <BlurImage
+              <Image
                 src={img.src}
                 alt={img.alt}
                 fill
@@ -125,7 +127,7 @@ export default function SchoolGallery() {
             style={img.style}
             onClick={() => setActiveIndex(i)}
           >
-            <BlurImage
+            <Image
               src={img.src}
               alt={img.alt}
               fill
@@ -143,16 +145,6 @@ export default function SchoolGallery() {
             </span>
           </div>
         ))}
-      </div>
-
-      {/* View Gallery Button */}
-      <div className="flex items-center justify-center mt-8 sm:mt-10 md:mt-12">
-        <Button asChild variant="default" size="md">
-          <Link href="/gallery">
-            <span>View Gallery</span>
-            <ArrowRight className="size-4" />
-          </Link>
-        </Button>
       </div>
 
       {/* Lightbox dialog — portaled to body for true viewport centering */}
