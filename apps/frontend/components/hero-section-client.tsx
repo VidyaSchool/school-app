@@ -513,7 +513,10 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
 
                           <div className="flex w-full flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:justify-center">
                             <Button asChild variant="default" size="md" className="w-full sm:w-auto">
-                              <Link href={slide.primaryCta.href}>
+                              <Link
+                                href={slide.primaryCta.href}
+                                prefetch={slide.primaryCta.href.startsWith("/login") || slide.primaryCta.href.startsWith("/student") ? false : undefined}
+                              >
                                 <span>{slide.primaryCta.text}</span>
                                 <ArrowRight className="size-4" />
                               </Link>
@@ -573,12 +576,15 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
                         </p>
 
                         <div className="flex w-full flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
-                          <Button asChild variant="secondary" size="md" className="w-full sm:w-auto">
-                            <Link href={slide.primaryCta.href}>
-                              <span>{slide.primaryCta.text}</span>
-                              <ArrowRight className="size-4" />
-                            </Link>
-                          </Button>
+                            <Button asChild variant="secondary" size="md" className="w-full sm:w-auto">
+                              <Link
+                                href={slide.primaryCta.href}
+                                prefetch={slide.primaryCta.href.startsWith("/login") || slide.primaryCta.href.startsWith("/student") ? false : undefined}
+                              >
+                                <span>{slide.primaryCta.text}</span>
+                                <ArrowRight className="size-4" />
+                              </Link>
+                            </Button>
                           {slide.secondaryCta && (
                             <Button asChild variant="outline" size="md" className="w-full sm:w-auto border-white/30 text-white hover:bg-white/20 hover:text-white backdrop-blur-md">
                               <Link href={slide.secondaryCta.href}>

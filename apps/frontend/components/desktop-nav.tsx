@@ -14,15 +14,27 @@ import { cn } from "@/lib/utils"
 
 interface ListItemProps extends React.ComponentPropsWithoutRef<"a"> {
   title: string
+  prefetch?: boolean
 }
 
+const EXTERNAL_REDIRECT_PREFIXES = ["/student", "/teacher", "/erp", "/admin", "/login", "/signup"]
+
 const ListItem = React.forwardRef<HTMLAnchorElement, ListItemProps>(
-  ({ className, title, children, href, ...props }, ref) => {
+  ({ className, title, children, href, prefetch, ...props }, ref) => {
+    const targetHref = href || "/"
+    const resolvedPrefetch =
+      prefetch !== undefined
+        ? prefetch
+        : EXTERNAL_REDIRECT_PREFIXES.some((prefix) => targetHref === prefix || targetHref.startsWith(`${prefix}/`))
+          ? false
+          : undefined
+
     return (
       <li className="list-none">
         <NavigationMenuLink asChild>
           <Link
-            href={href || "/"}
+            href={targetHref}
+            prefetch={resolvedPrefetch}
             ref={ref}
             className={cn(
               "block select-none rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",

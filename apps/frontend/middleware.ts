@@ -151,7 +151,13 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  return applySecurityHeaders(NextResponse.next())
+  const response = applySecurityHeaders(NextResponse.next())
+  // Prevent edge CDNs from caching HTML across deployments with mismatched chunk hashes
+  if (!pathname.startsWith('/api')) {
+    response.headers.set('Cloudflare-CDN-Cache-Control', 'public, max-age=0, must-revalidate')
+    response.headers.set('CDN-Cache-Control', 'public, max-age=0, must-revalidate')
+  }
+  return response
 }
 
 export const config = {

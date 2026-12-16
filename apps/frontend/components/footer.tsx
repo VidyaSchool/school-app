@@ -97,13 +97,13 @@ export function Footer() {
             <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider mb-4">Academics &amp; Admissions</h3>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
               <li>
-                <Link href="/p/curriculum" className="hover:text-foreground transition-colors">Curriculum Overview</Link>
+                <Link href="/docs/academics/curriculum" className="hover:text-foreground transition-colors">Curriculum Overview</Link>
               </li>
               <li>
                 <Link href="/p/subjects" className="hover:text-foreground transition-colors">Academic Subjects</Link>
               </li>
               <li>
-                <Link href="/p/syllabus" className="hover:text-foreground transition-colors">Curriculum Syllabus</Link>
+                <Link href="/docs/academics/syllabus" className="hover:text-foreground transition-colors">Curriculum Syllabus</Link>
               </li>
               <li>
                 <Link href="/docs/academics/textbooks" className="hover:text-foreground transition-colors">Prescribed Textbooks</Link>
@@ -224,10 +224,10 @@ export function Footer() {
             &copy; {new Date().getFullYear()} VIDYA School. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-muted-foreground">
-            <Link href="/docs/privacy-policy" className="hover:text-foreground transition-colors">Privacy</Link>
-            <Link href="/docs/terms-of-service" className="hover:text-foreground transition-colors">Terms</Link>
-            <Link href="/docs/refund-policy" className="hover:text-foreground transition-colors">Refunds</Link>
-            <Link href="/docs/cookie-policy" className="hover:text-foreground transition-colors">Cookies</Link>
+            <Link href="/docs/legal/privacy-policy" className="hover:text-foreground transition-colors">Privacy</Link>
+            <Link href="/docs/legal/terms-of-service" className="hover:text-foreground transition-colors">Terms</Link>
+            <Link href="/docs/legal/refund-policy" className="hover:text-foreground transition-colors">Refunds</Link>
+            <Link href="/docs/legal/cookie-policy" className="hover:text-foreground transition-colors">Cookies</Link>
             <Link href="/docs/security-policy" className="hover:text-foreground transition-colors">Security</Link>
             <Link href="/sitemap" className="hover:text-foreground transition-colors">Sitemap</Link>
           </div>

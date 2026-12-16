@@ -40,6 +40,7 @@ export function HeroVideo({
 }: HeroVideoProps) {
   const containerRef = useRef<HTMLElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const isFrameLoadedRef = useRef(false)
   const isPausedRef = useRef(false)
   const [isMuted, setIsMuted] = useState(true)
   const [isPaused, setIsPaused] = useState(false)
@@ -69,7 +70,7 @@ export function HeroVideo({
 
   const sendPlayerCommand = useCallback((func: string, args: unknown[] = []) => {
     const win = iframeRef.current?.contentWindow
-    if (!win) return
+    if (!win || !isFrameLoadedRef.current) return
     win.postMessage(
       JSON.stringify({
         event: "command",
@@ -217,6 +218,7 @@ export function HeroVideo({
             allow="autoplay; encrypted-media; picture-in-picture"
             referrerPolicy="strict-origin-when-cross-origin"
             onLoad={() => {
+              isFrameLoadedRef.current = true
               setIsPlayerLoaded(true)
               sendPlayerCommand("mute")
               if (!isPausedRef.current) {
