@@ -1,3 +1,6 @@
-@reference "../globals.css";
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities" source("../../content/docs");
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+
+@custom-variant dark (&:is(.dark *));
