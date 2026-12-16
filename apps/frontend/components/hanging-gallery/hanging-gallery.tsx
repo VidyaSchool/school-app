@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { motion } from "framer-motion"
 import "@/app/hanging-gallery.css"
 import { cn } from "@/lib/utils"
@@ -35,13 +35,13 @@ export function HangingGallery({
     speed,
   })
 
-  const [isVisible, setIsVisible] = useState(true)
-
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
+      ([entry]) => {
+        el.classList.toggle("hanging-stage-paused", !entry.isIntersecting)
+      },
       { rootMargin: "100px 0px", threshold: 0 }
     )
     observer.observe(el)
@@ -63,7 +63,6 @@ export function HangingGallery({
       onKeyDown={onKeyDown}
       className={cn(
         "relative my-6 sm:my-10 h-[330px] sm:h-[420px] w-full overflow-hidden bg-transparent select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground/40",
-        !isVisible && "hanging-stage-paused",
         className
       )}
     >

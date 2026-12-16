@@ -23,8 +23,14 @@ export function useClotheslineScroll({
   speed = 1,
 }: UseClotheslineScrollOptions) {
   const prefersReducedMotion = useReducedMotion() ?? false
-  const [isMobile, setIsMobile] = useState(false)
-  const [viewportWidth, setViewportWidth] = useState(1280)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 639px)").matches
+      : false
+  )
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1280
+  )
 
   const stageRef = useRef<HTMLElement>(null)
   const dragRef = useRef<{
@@ -84,16 +90,19 @@ export function useClotheslineScroll({
 
   const velocity = useVelocity(smoothX)
 
-  // Non-passive wheel listener so vertical or horizontal trackpad deltas scroll sideways
+  // Only intercept horizontal trackpad/wheel gestures (or Shift+Wheel) so vertical page scroll never freezes or glitches
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
 
     const onWheel = (e: WheelEvent) => {
-      const delta =
-        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      if (!isHorizontal && !e.shiftKey) return
+
+      const delta = isHorizontal ? e.deltaX : e.deltaY
       if (delta === 0) return
       e.preventDefault()
+      e.stopPropagation()
       rawX.set(rawX.get() - delta * speed)
     }
 

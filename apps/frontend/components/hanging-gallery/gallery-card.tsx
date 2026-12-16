@@ -92,7 +92,7 @@ export function GalleryCard({
           src={item.src}
           alt={item.alt}
           fill
-          loading="lazy"
+          loading="eager"
           quality={75}
           sizes={`(max-width: 639px) 150px, ${cardWidth}px`}
           draggable={false}

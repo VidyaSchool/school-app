@@ -37,8 +37,7 @@ export function OurWings() {
     <section id="our-wings" className="w-full py-4 md:py-8">
       <InViewRender
         defer
-        minHeight="420px"
-        rootMargin="100px 0px"
+        rootMargin="120px 0px"
         fallback={<div className="my-6 sm:my-10 h-[330px] sm:h-[420px] w-full" aria-hidden="true" />}
         className="w-full"
       >
