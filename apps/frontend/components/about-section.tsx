@@ -1,7 +1,6 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { InViewRender } from "@/components/in-view-render"
-import { Separator } from "@/components/section-separator"
 
 const VideoModal = dynamic(() => import("@/components/video-modal"), {
   loading: () => <div className="w-full aspect-video rounded-2xl bg-muted/20 animate-pulse" />,
@@ -11,12 +10,6 @@ const VideoModal = dynamic(() => import("@/components/video-modal"), {
 export function AboutSection() {
   return (
     <InViewRender minHeight="380px" rootMargin="200px 0px" className="w-full">
-	<Separator
-		variant="shifted"
-		design="classic"
-		title="A little about us"
-		textTransform="uppercase"
-	/>
       <section
         id="about"
         className="relative isolate w-full mt-16 md:mt-24 py-10 md:py-16 overflow-hidden bg-card/20 border-y border-border/70 shadow-sm"

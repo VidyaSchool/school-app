@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { createPortal } from "react-dom"
 import { X, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
-import { BlurImg } from "@/components/blur-image"
+import { BlurImage, BlurImg } from "@/components/blur-image"
 import { Button } from "@/components/ui/button"
 
 interface SchoolImage {
@@ -95,10 +95,14 @@ export default function SchoolGallery() {
               }`}
               onClick={() => setActiveIndex(i)}
             >
-              <BlurImg
+              <BlurImage
                 src={img.src}
                 alt={img.alt}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                fill
+                loading="lazy"
+                quality={75}
+                sizes={isWide ? "(max-width: 639px) 92vw, 1px" : "(max-width: 639px) 46vw, 1px"}
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div
                 className="absolute inset-0"
@@ -121,10 +125,14 @@ export default function SchoolGallery() {
             style={img.style}
             onClick={() => setActiveIndex(i)}
           >
-            <BlurImg
+            <BlurImage
               src={img.src}
               alt={img.alt}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              fill
+              loading="lazy"
+              quality={75}
+              sizes="(min-width: 640px) 32vw, 1px"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div
               className="absolute inset-0"

@@ -155,5 +155,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!monitoring|_next/static|_next/image|favicon.ico|assets).*)'],
+  matcher: [
+    '/((?!monitoring|_next/static|_next/image|favicon.ico|assets|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|globe-backdrop\\.svg).*)',
+  ],
 }

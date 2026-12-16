@@ -15,28 +15,34 @@ export function MobileAppSection() {
               <div className="relative flex items-end justify-center w-full max-w-[480px] h-[520px]">
                 {/* Bottom-left mockup */}
                 <Image
-                  src="/assets/mockups/bl.svg"
+                  src="/assets/mockups/bl.webp"
                   alt="App screen – bottom left"
                   width={486}
                   height={1024}
+                  quality={85}
+                  sizes="(max-width: 640px) 37vw, 178px"
                   className="absolute bottom-0 left-[2%] w-[37%] h-auto drop-shadow-xl rounded-[18px] rotate-[-6deg] translate-y-3 z-10"
                   draggable={false}
                 />
                 {/* Centre / main mockup */}
                 <Image
-                  src="/assets/mockups/wc.svg"
+                  src="/assets/mockups/wc.webp"
                   alt="App screen – centre"
                   width={486}
                   height={1024}
+                  quality={85}
+                  sizes="(max-width: 640px) 46vw, 221px"
                   className="relative w-[46%] h-auto drop-shadow-2xl rounded-[22px] z-20"
                   draggable={false}
                 />
                 {/* Bottom-right mockup */}
                 <Image
-                  src="/assets/mockups/br.svg"
+                  src="/assets/mockups/br.webp"
                   alt="App screen – bottom right"
                   width={486}
                   height={1024}
+                  quality={85}
+                  sizes="(max-width: 640px) 37vw, 178px"
                   className="absolute bottom-0 right-[2%] w-[37%] h-auto drop-shadow-xl rounded-[18px] rotate-[6deg] translate-y-3 z-10"
                   draggable={false}
                 />

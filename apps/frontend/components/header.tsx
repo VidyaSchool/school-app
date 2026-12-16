@@ -5,7 +5,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { useTheme } from "@/components/theme-provider"
 import { Sun, Moon, Menu, X, Search } from "lucide-react"
-import { useSearchContext } from "fumadocs-ui/contexts/search"
 
 import {
   NavigationMenu,
@@ -49,17 +48,12 @@ const ThemeToggle = React.memo(function ThemeToggle() {
 })
 
 const SearchButton = React.memo(function SearchButton({ onSearchClick }: { onSearchClick?: () => void }) {
-  const { setOpenSearch } = useSearchContext()
-
   const handleOpenSearch = React.useCallback(() => {
-    try {
-      setOpenSearch(true)
-    } catch {}
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("open-vidya-search"))
     }
     onSearchClick?.()
-  }, [setOpenSearch, onSearchClick])
+  }, [onSearchClick])
 
   return (
     <Button
@@ -75,41 +69,36 @@ const SearchButton = React.memo(function SearchButton({ onSearchClick }: { onSea
   )
 })
 
-const isLocal = typeof window !== 'undefined'
-  ? (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  : process.env.NODE_ENV === 'development'
-
-const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL || (isLocal ? 'http://localhost:3002' : 'https://auth.vidyaschool.com')
-
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 
   // Prevent background scrolling when mobile menu is open
   React.useEffect(() => {
-    if (mobileMenuOpen) {
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = "hidden"
-      return () => {
-        document.body.style.overflow = originalOverflow
-      }
+    if (!mobileMenuOpen) return
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = originalOverflow
     }
   }, [mobileMenuOpen])
 
   // Auto close mobile menu on desktop resize
   React.useEffect(() => {
+    if (!mobileMenuOpen) return
     const handleResize = () => {
-      if (window.innerWidth >= 768 && mobileMenuOpen) {
+      if (window.innerWidth >= 768) {
         setMobileMenuOpen(false)
       }
     }
-    window.addEventListener("resize", handleResize)
+    window.addEventListener("resize", handleResize, { passive: true })
     return () => window.removeEventListener("resize", handleResize)
   }, [mobileMenuOpen])
 
   // Close on Escape key
   React.useEffect(() => {
+    if (!mobileMenuOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && mobileMenuOpen) {
+      if (e.key === "Escape") {
         setMobileMenuOpen(false)
       }
     }

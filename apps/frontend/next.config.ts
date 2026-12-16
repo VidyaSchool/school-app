@@ -8,6 +8,8 @@ const withMDX = createMDX();
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  compress: true,
+  poweredByHeader: false,
   allowedDevOrigins: [
     'localhost',
     '127.0.0.1',
@@ -16,6 +18,8 @@ const nextConfig: NextConfig = {
   ],
   images: {
     formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2592000,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
     remotePatterns: [
       {
         protocol: 'https',
@@ -33,7 +37,15 @@ const nextConfig: NextConfig = {
     qualities: [75, 85],
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', '@radix-ui/react-navigation-menu'],
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'radix-ui',
+      'fumadocs-ui',
+      'recharts',
+      'date-fns',
+      '@solar-icons/react',
+    ],
     serverActions: {
       // Raise the body size limit to 30MB so that large PDF/image uploads
       // via Server Actions and API routes don't return 413 errors.
@@ -162,6 +174,24 @@ const nextConfig: NextConfig = {
           {
             key: 'X-XSS-Protection',
             value: '1; mode=block',
+          },
+        ],
+      },
+      {
+        source: '/assets/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, must-revalidate',
           },
         ],
       },

@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Raleway } from "next/font/google";
+import { Geist, Geist_Mono, Google_Sans_Flex } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const googleSansFlex = Google_Sans_Flex({
+  variable: "--font-google-sans-flex",
   subsets: ["latin"],
   display: "swap",
   preload: true,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
   preload: false,
 });
 
-const raleway = Raleway({
-  variable: "--font-raleway",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
   preload: false,
@@ -47,16 +47,14 @@ export const viewport = {
   ]
 }
 
-import { AlertBanner } from "@/components/alert-banner"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { RootProvider } from "fumadocs-ui/provider/next"
 import { PWARegister } from "@/components/pwa-register"
-import { CustomSearchDialog } from "@/components/custom-search-dialog"
-import { Toaster } from "@/components/ui/sonner"
-import { PaperPlanesWrapper } from "@/components/paper-planes-wrapper"
+import { LazySearchHost } from "@/components/lazy-search-host"
+import { LazyToaster } from "@/components/lazy-toaster"
 import { Analytics } from "@vercel/analytics/next"
 import { SessionProvider } from "@/contexts/session-context"
 import { SmoothScroll } from "@/components/smooth-scroll"
+
+const isVercel = process.env.VERCEL === "1";
 
 export default async function RootLayout({
   children,
@@ -67,12 +65,11 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${raleway.variable} h-full antialiased`}
+      className={`${googleSansFlex.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wdth,wght,ROND@8..144,-10..0,25..150,400..500,0..100&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://i.ytimg.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
         <link rel="dns-prefetch" href="https://www.youtube.com" />
       </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col">
@@ -81,25 +78,15 @@ export default async function RootLayout({
           defaultTheme="light"
           enableSystem
         >
-          {/* PaperPlanes lives here — direct child of body, no overflow-clipping
-              ancestor, so position:fixed on its canvas is always viewport-relative */}
-          {/* <PaperPlanesWrapper /> */}
-          <TooltipProvider>
-            <RootProvider 
-              theme={{ enabled: false }}
-              search={{ SearchDialog: CustomSearchDialog }}
-            >
-              <SessionProvider>
-                <AlertBanner />
-                <PWARegister />
-                <SmoothScroll>
-                  {children}
-                </SmoothScroll>
-                <Analytics />
-                <Toaster richColors position="bottom-right" />
-              </SessionProvider>
-            </RootProvider>
-          </TooltipProvider>
+          <SessionProvider>
+            <PWARegister />
+            <LazySearchHost />
+            <SmoothScroll>
+              {children}
+            </SmoothScroll>
+            {isVercel && <Analytics />}
+            <LazyToaster />
+          </SessionProvider>
         </ThemeProvider>
       </body>
     </html>

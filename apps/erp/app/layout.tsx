@@ -75,8 +75,7 @@ export default async function RootLayout({
           defaultTheme="light"
           enableSystem
         >
-          {/* PaperPlanes lives here — direct child of body, no overflow-clipping
-              ancestor, so position:fixed on its canvas is always viewport-relative */}
+          
           <TooltipProvider>
             <RootProvider 
               theme={{ enabled: false }}

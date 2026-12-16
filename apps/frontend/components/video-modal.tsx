@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect, useSyncExternalStore } from "react"
+import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { Play, X } from "lucide-react"
 import Image from "next/image"
@@ -19,6 +19,7 @@ export default function VideoModal({
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const badgeRef = useRef<HTMLDivElement>(null)
   const rafId = useRef<number | null>(null)
+  const rectRef = useRef<DOMRect | null>(null)
 
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -42,13 +43,20 @@ export default function VideoModal({
     }
   }, [])
 
+  const updateRect = useCallback(() => {
+    if (imageContainerRef.current) {
+      rectRef.current = imageContainerRef.current.getBoundingClientRect()
+    }
+  }, [])
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const clientX = e.clientX
     const clientY = e.clientY
     if (rafId.current) cancelAnimationFrame(rafId.current)
     rafId.current = requestAnimationFrame(() => {
       if (!badgeRef.current || !imageContainerRef.current) return
-      const rect = imageContainerRef.current.getBoundingClientRect()
+      const rect = rectRef.current ?? imageContainerRef.current.getBoundingClientRect()
+      rectRef.current = rect
       const x = clientX - rect.left
       const y = clientY - rect.top
       badgeRef.current.style.transform = `translate3d(${x - 60}px, ${y - 20}px, 0)`
@@ -59,6 +67,10 @@ export default function VideoModal({
     <>
       <div 
         ref={imageContainerRef}
+        onMouseEnter={updateRect}
+        onMouseLeave={() => {
+          rectRef.current = null
+        }}
         onMouseMove={handleMouseMove}
         onClick={() => setIsModalOpen(true)}
         className="relative rounded-2xl overflow-hidden border border-border/80 bg-card/45 shadow-lg group aspect-video cursor-pointer select-none"

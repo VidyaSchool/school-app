@@ -25,14 +25,18 @@ export function PWARegister() {
     }
 
     const handleRegister = () => {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((reg) => {
-          console.log("Service Worker registered successfully with scope:", reg.scope)
-        })
-        .catch((err) => {
-          console.error("Service Worker registration failed:", err)
-        })
+      const register = () => {
+        navigator.serviceWorker
+          .register("/sw.js")
+          .catch(() => {
+            // Silently ignore registration errors on unsupported environments
+          })
+      }
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(register, { timeout: 4000 })
+      } else {
+        setTimeout(register, 1500)
+      }
     }
 
     if (document.readyState === "complete") {

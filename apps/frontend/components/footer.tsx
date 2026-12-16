@@ -1,6 +1,3 @@
-"use client"
-
-import * as React from "react"
 import Link from "next/link"
 
 export function Footer() {
@@ -27,7 +24,7 @@ export function Footer() {
               </p>
             </div>
             <div className="pt-2 space-y-2">
-              <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Connect With Us</h4>
+              <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Connect With Us</h3>
               <div className="flex items-center gap-2">
                 <Link href="https://www.facebook.com/VIDYAEducationAndEmpowerment/" target="_blank" rel="noopener noreferrer" className="h-7 w-7 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-200" aria-label="Facebook">
                   <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

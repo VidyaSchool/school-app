@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import dynamic from "next/dynamic"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
@@ -18,7 +19,7 @@ const LiquidMetalHero = dynamic(() => import("@/components/liquid-metal-hero"), 
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"
-          priority
+          loading="lazy"
           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 60vw, 50vw"
         />
       </div>
@@ -70,24 +71,6 @@ interface ApiSliderImage {
   target_classes?: string
 }
 
-// Preload image in memory before transitioning to it
-function preloadImage(url: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (typeof window === "undefined" || !url) {
-      resolve(false)
-      return
-    }
-    const img = new Image()
-    img.src = url
-    if (img.complete && img.naturalWidth > 0) {
-      resolve(true)
-      return
-    }
-    img.onload = () => resolve(true)
-    img.onerror = () => resolve(false)
-  })
-}
-
 const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   {
     id: 1,
@@ -131,7 +114,7 @@ const STATIC_FALLBACK_IMAGES: ApiSliderImage[] = [
   },
 ]
 
-// Fetch slider images with proxy and direct API fallbacks
+// Fetch slider images via same-origin proxy (falls back to static defaults)
 async function fetchSliderImages(): Promise<ApiSliderImage[]> {
   try {
     const res = await fetch("/api/backend/api/slider/images?role=all", {
@@ -145,22 +128,28 @@ async function fetchSliderImages(): Promise<ApiSliderImage[]> {
       }
     }
   } catch {
-    // Local proxy offline, fallback to public endpoint
+    // Local proxy offline, fallback to built-in defaults
   }
 
-  try {
-    const res = await fetch("https://api.vidyaschool.com/api/slider/images?role=all", {
-      headers: { Accept: "application/json" },
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data) && data.length > 0) {
-        const filtered = data.filter((item: ApiSliderImage) => item.enabled !== false && item.url)
-        if (filtered.length > 0) return filtered
+  if (
+    typeof window !== "undefined" &&
+    (window.location.hostname === "vidyaschool.com" ||
+      window.location.hostname.endsWith(".vidyaschool.com"))
+  ) {
+    try {
+      const res = await fetch("https://api.vidyaschool.com/api/slider/images?role=all", {
+        headers: { Accept: "application/json" },
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data) && data.length > 0) {
+          const filtered = data.filter((item: ApiSliderImage) => item.enabled !== false && item.url)
+          if (filtered.length > 0) return filtered
+        }
       }
+    } catch {
+      // Network offline, use built-in defaults
     }
-  } catch {
-    // Network offline, use built-in defaults
   }
 
   return STATIC_FALLBACK_IMAGES
@@ -233,56 +222,69 @@ export interface HeroSectionProps {
 }
 
 export function HeroSection({ offsetHeader = true, className }: HeroSectionProps = {}) {
+  const sectionRef = useRef<HTMLElement>(null)
   // Slider state
   const [slides, setSlides] = useState<HeroSlide[]>(INITIAL_SLIDES)
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
   const [displayIndex, setDisplayIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(true)
   const [isHovered, setIsHovered] = useState(false)
+  const [isInView, setIsInView] = useState(false)
+  const [hasApproached, setHasApproached] = useState(false)
   const [, setIsAllLoaded] = useState(false)
 
   // Touch swipe tracking
   const touchStartRef = useRef<number | null>(null)
   const touchEndRef = useRef<number | null>(null)
 
-  // Multi-step loading lifecycle:
-  // Step 1: Initial mount displays main hero component with stationary navigation controls active right away.
-  // Step 2: In background, preload the next dynamic slide's image.
-  // Step 3: In background (idle callback), fetch fresh slider images from API.
-  // Step 4: If new slides returned, seamlessly update slides and preload remaining images.
+  // Track section proximity and visibility
   useEffect(() => {
-    let isCancelled = false
+    const el = sectionRef.current
+    if (!el) return
 
-    // Preload next image in browser cache for instantaneous transition
-    if (typeof window !== "undefined" && INITIAL_SLIDES.length > 1 && INITIAL_SLIDES[1].imageUrl) {
-      preloadImage(INITIAL_SLIDES[1].imageUrl)
+    const approachObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasApproached(true)
+          approachObserver.disconnect()
+        }
+      },
+      { rootMargin: "450px 0px", threshold: 0 }
+    )
+    approachObserver.observe(el)
+
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    )
+    viewObserver.observe(el)
+
+    return () => {
+      approachObserver.disconnect()
+      viewObserver.disconnect()
     }
+  }, [])
+
+  // Fetch live slider images only once the hero approaches the viewport
+  useEffect(() => {
+    if (!hasApproached) return
+    let isCancelled = false
 
     const scheduleBackground =
       typeof window !== "undefined" && "requestIdleCallback" in window
         ? window.requestIdleCallback
-        : (cb: () => void) => setTimeout(cb, 1200)
+        : (cb: () => void) => setTimeout(cb, 300)
 
     const handle = scheduleBackground(async () => {
       if (isCancelled) return
 
-      // Fetch live slider info in background from API
       const apiItems = await fetchSliderImages()
       if (isCancelled || !apiItems || apiItems.length === 0) return
 
       const candidateSlides = apiItems.map((item, idx) => buildSlideFromApi(item, idx))
       if (candidateSlides.length === 0 || isCancelled) return
 
-      // Update slides with live dynamic images from backend API
       setSlides([DEFAULT_HERO_SLIDE, ...candidateSlides])
-
-      // Preload next images in background
-      for (const candidate of candidateSlides) {
-        if (isCancelled) return
-        if (candidate.imageUrl) {
-          await preloadImage(candidate.imageUrl)
-        }
-      }
 
       if (!isCancelled) {
         setIsAllLoaded(true)
@@ -295,7 +297,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
         window.cancelIdleCallback(handle)
       }
     }
-  }, [])
+  }, [hasApproached])
 
   // Right-to-left navigation: move to next slide
   const goToNext = useCallback(() => {
@@ -343,27 +345,29 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
     }
   }, [isTransitioning])
 
-  // Right-to-left continuous autoplay loop (pauses when user hovers over hero section)
+  // Right-to-left continuous autoplay loop (runs only when visible and not hovered)
   useEffect(() => {
-    if (slides.length <= 1 || isHovered) return
+    if (slides.length <= 1 || isHovered || !isInView) return
 
     const interval = setInterval(() => {
-      goToNext()
+      if (!document.hidden) {
+        goToNext()
+      }
     }, 6000)
 
     return () => clearInterval(interval)
-  }, [slides.length, isHovered, goToNext])
+  }, [slides.length, isHovered, isInView, goToNext])
 
-  // Keyboard arrow navigation
+  // Keyboard arrow navigation (active when hero is in view)
   useEffect(() => {
+    if (!isInView || slides.length <= 1) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (slides.length <= 1) return
       if (e.key === "ArrowLeft") goToPrev()
       else if (e.key === "ArrowRight") goToNext()
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [slides.length, goToPrev, goToNext])
+  }, [isInView, slides.length, goToPrev, goToNext])
 
   // Mobile swipe handling
   const onTouchStart = (e: React.TouchEvent) => {
@@ -391,6 +395,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-label="Welcome to VidyaSchool"
       onMouseEnter={() => setIsHovered(true)}
@@ -532,25 +537,33 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
 
                       {/* Image on top on mobile, matching Slide 0's aspect ratio and position */}
                       <div className="order-1 relative aspect-square sm:aspect-[4/3] min-h-[280px] sm:min-h-[380px] max-h-[420px] w-full flex items-center justify-center rounded-3xl overflow-hidden bg-muted/20">
-                        <img
-                          src={slide.imageUrl}
-                          alt={slide.title}
-                          className="w-full h-full object-cover"
-                          loading="eager"
-                          decoding="async"
-                        />
+                        {slide.imageUrl && hasApproached && (
+                          <Image
+                            src={slide.imageUrl}
+                            alt={slide.title}
+                            fill
+                            sizes="(max-width: 1023px) 100vw, 1px"
+                            quality={75}
+                            className="object-cover"
+                            loading="eager"
+                          />
+                        )}
                       </div>
                     </div>
 
                     {/* Desktop layout (lg and up): The full-coverage hero card */}
                     <div className="hidden lg:block relative w-full h-[540px] sm:h-[610px] lg:h-[78dvh] max-h-[730px] rounded-3xl overflow-hidden bg-black/40 group">
-                      <img
-                        src={slide.imageUrl}
-                        alt={slide.title}
-                        className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
-                        loading="eager"
-                        decoding="async"
-                      />
+                      {slide.imageUrl && hasApproached && (
+                        <Image
+                          src={slide.imageUrl}
+                          alt={slide.title}
+                          fill
+                          sizes="(min-width: 1024px) 1416px, 1px"
+                          quality={75}
+                          className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                          loading="eager"
+                        />
+                      )}
 
                       {/* Gentle dark scrim on left text area so the image behind stays crystal clear */}
                       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
