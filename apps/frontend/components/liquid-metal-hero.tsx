@@ -15,28 +15,32 @@ const LiquidMetal = dynamic(
 
 export default function LiquidMetalHero({ active = true }: { active?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  )
+  const [isPlaying, setIsPlaying] = useState(() => {
+    if (typeof window === "undefined") return true
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+    const saved = localStorage.getItem("antigravity_logo_playing")
+    return saved !== null ? saved === "true" : true
+  })
   const [isInView, setIsInView] = useState(false)
   const [isTabVisible, setIsTabVisible] = useState(true)
-  const [reducedMotion, setReducedMotion] = useState(false)
   const [isReady, setIsReady] = useState(false)
-  const [logoScale, setLogoScale] = useState(0.40)
+  const [logoScale, setLogoScale] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+      ? 0.30
+      : 0.40
+  )
 
   // Non-urgent transitions: these state updates are deprioritised so React
   // never blocks the next user input to process them.
   const [, startTransition] = useTransition()
 
   useEffect(() => {
-    const saved = localStorage.getItem("antigravity_logo_playing")
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const prefersReducedMotion = motionQuery.matches
-
-    setReducedMotion(prefersReducedMotion)
-    if (prefersReducedMotion) {
-      setIsPlaying(false)
-    } else if (saved !== null) {
-      setIsPlaying(saved === "true")
-    }
 
     const onMotionChange = (event: MediaQueryListEvent) => {
       setReducedMotion(event.matches)
@@ -74,7 +78,6 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
 
     const mobileQuery = window.matchMedia("(max-width: 639px)")
     const updateScale = () => setLogoScale(mobileQuery.matches ? 0.30 : 0.40)
-    updateScale()
     mobileQuery.addEventListener("change", updateScale)
 
     return () => {
@@ -105,7 +108,7 @@ export default function LiquidMetalHero({ active = true }: { active?: boolean })
       {/* Background Illustration behind logo */}
       <div className="absolute inset-0 pointer-events-none select-none z-0 flex items-center justify-center">
         <Image
-          src="/assets/illustrations/hero_section.png"
+          src="/assets/illustrations/hero_section.webp"
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"

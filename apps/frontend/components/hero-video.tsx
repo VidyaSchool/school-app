@@ -80,45 +80,22 @@ export function HeroVideo({
     )
   }, [])
 
-  // Mount YouTube iframe after page load & idle so video streaming never competes with LCP or initial hydration
+  // Activate YouTube embed on first real user interaction so initial page load has zero third-party cookies, zero 5 MB video payload, and zero main-thread blocking
   useEffect(() => {
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | null = null
-    let idleId: number | null = null
-
-    const schedulePlayer = () => {
-      if (cancelled) return
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(
-          () => {
-            if (!cancelled) {
-              timer = setTimeout(() => {
-                if (!cancelled) setShouldLoadPlayer(true)
-              }, 300)
-            }
-          },
-          { timeout: 1500 }
-        )
-      } else {
-        timer = setTimeout(() => {
-          if (!cancelled) setShouldLoadPlayer(true)
-        }, 600)
-      }
-    }
-
-    if (document.readyState === "complete") {
-      schedulePlayer()
-    } else {
-      window.addEventListener("load", schedulePlayer, { once: true })
-    }
+    const activatePlayer = () => setShouldLoadPlayer(true)
+    const opts: AddEventListenerOptions = { once: true, passive: true }
+    window.addEventListener("pointerdown", activatePlayer, opts)
+    window.addEventListener("touchstart", activatePlayer, opts)
+    window.addEventListener("wheel", activatePlayer, opts)
+    window.addEventListener("scroll", activatePlayer, opts)
+    window.addEventListener("keydown", activatePlayer, opts)
 
     return () => {
-      cancelled = true
-      window.removeEventListener("load", schedulePlayer)
-      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleId)
-      }
-      if (timer !== null) clearTimeout(timer)
+      window.removeEventListener("pointerdown", activatePlayer)
+      window.removeEventListener("touchstart", activatePlayer)
+      window.removeEventListener("wheel", activatePlayer)
+      window.removeEventListener("scroll", activatePlayer)
+      window.removeEventListener("keydown", activatePlayer)
     }
   }, [])
 
@@ -153,6 +130,7 @@ export function HeroVideo({
   const toggleMute = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
+      setShouldLoadPlayer(true)
       const nextMuted = !isMuted
       sendPlayerCommand(nextMuted ? "mute" : "unMute")
       setIsMuted(nextMuted)
@@ -172,8 +150,9 @@ export function HeroVideo({
     }
   }, [])
 
-  // Clicking the container ensures playback resumes if autoplay was delayed or blocked
+  // Clicking the container ensures player mounts and playback resumes if autoplay was delayed or blocked
   const handleContainerClick = useCallback(() => {
+    setShouldLoadPlayer(true)
     isPausedRef.current = false
     sendPlayerCommand("playVideo")
     setIsPaused(false)

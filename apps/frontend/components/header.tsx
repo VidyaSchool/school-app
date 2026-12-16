@@ -191,7 +191,7 @@ export function Header() {
             className="flex items-center gap-2.5 font-semibold text-sm tracking-tight text-foreground dark:text-white hover:opacity-90 transition-opacity"
           >
             <Image
-              src="/assets/vidyaschool/Logo/vidyaSG_no_bg.png"
+              src="/assets/vidyaschool/Logo/vidyaSG_header.webp"
               alt="VIDYA School Logo"
               width={28}
               height={28}

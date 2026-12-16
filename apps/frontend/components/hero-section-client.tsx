@@ -13,7 +13,7 @@ function HeroStaticIllustration() {
     <div className="relative h-full w-full flex items-center justify-center translate-x-0 lg:translate-x-6">
       <div className="absolute inset-0 pointer-events-none select-none z-0 flex items-center justify-center">
         <Image
-          src="/assets/illustrations/hero_section.png"
+          src="/assets/illustrations/hero_section.webp"
           alt="Hero Illustration"
           fill
           className="object-contain p-2 sm:p-4"
@@ -484,7 +484,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
                     <div className="order-1 relative aspect-square sm:aspect-[4/3] min-h-[280px] sm:min-h-[380px] lg:order-2 lg:col-span-6 lg:aspect-auto lg:h-[75dvh] flex items-center justify-center translate-x-0 lg:translate-x-6">
                       <div className="absolute inset-0 pointer-events-none select-none z-0 flex items-center justify-center">
                         <Image
-                          src="/assets/illustrations/hero_section.png"
+                          src="/assets/illustrations/hero_section.webp"
                           alt="Hero Illustration"
                           fill
                           className="object-contain p-2 sm:p-4"

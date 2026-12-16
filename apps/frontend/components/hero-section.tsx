@@ -55,7 +55,7 @@ export function HeroSection({ offsetHeader = true, className }: HeroSectionProps
                     <div className="relative h-full w-full flex items-center justify-center translate-x-0 lg:translate-x-6">
                       <div className="absolute inset-0 pointer-events-none select-none z-0 flex items-center justify-center">
                         <Image
-                          src="/assets/illustrations/hero_section.png"
+                          src="/assets/illustrations/hero_section.webp"
                           alt="Hero Illustration"
                           fill
                           className="object-contain p-2 sm:p-4"
