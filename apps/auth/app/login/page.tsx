@@ -27,6 +27,13 @@ const QR_TTL = 180 // seconds
 
 type QRStatus = "idle" | "generating" | "active" | "scanned" | "confirmed" | "expired"
 
+type LoginProfile = {
+  role?: string
+  username?: string
+  onboardingCompleted?: boolean
+  name?: string
+}
+
 function LoginFormContent() {
   const searchParams = useSearchParams()
   const fromParam = (searchParams?.get("from") || searchParams?.get("redirect") || "").toLowerCase()
@@ -66,8 +73,10 @@ function LoginFormContent() {
   const socketRef = useRef<Socket | null>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const qrTokenRef = useRef<string | null>(null)
+  const countdownRemainingRef = useRef(QR_TTL)
 
-  const resolveTarget = useCallback((data: any) => {
+  const resolveTarget = useCallback((data: LoginProfile) => {
     const rawTarget = searchParams?.get("from") || searchParams?.get("redirect")
     if (rawTarget) {
       try {
@@ -103,40 +112,74 @@ function LoginFormContent() {
       account: '/accounts',
       student: '/student',
     }
-    const prefix = roleDestMap[data.role] || '/student'
+    const prefix = roleDestMap[data.role ?? ""] || '/student'
     return `${ERP_FRONTEND_URL}${prefix}/${data.username}`
   }, [searchParams])
+
+  const cleanupQR = useCallback((token?: string | null) => {
+    if (pollRef.current) clearInterval(pollRef.current)
+    if (countdownRef.current) clearInterval(countdownRef.current)
+    pollRef.current = null
+    countdownRef.current = null
+
+    const activeToken = token ?? qrTokenRef.current
+    if (socketRef.current && activeToken) {
+      socketRef.current.emit("leave_qr_room", { qr_token: activeToken })
+      socketRef.current.off("qr_auth_confirmed")
+      socketRef.current.disconnect()
+      socketRef.current = null
+    }
+  }, [])
+
+  const handleQRLoginSuccess = useCallback(async (sessionToken: string, user: Record<string, unknown>) => {
+    try {
+      const response = await fetch(`${window.location.origin}/api/auth/qr-callback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_token: sessionToken, user }),
+      })
+      if (!response.ok) {
+        throw new Error("Failed to establish the authenticated session")
+      }
+      toast.success(`Welcome back, ${typeof user.name === "string" ? user.name : "User"}! 🎉`)
+      try {
+        const res = await fetch('/api/profile/username')
+        if (res.ok) {
+          const data = await res.json() as LoginProfile
+          window.location.href = resolveTarget(data)
+          return
+        }
+      } catch {}
+      window.location.href = `${ERP_FRONTEND_URL}/dashboard`
+    } catch {
+      toast.error("Could not complete QR sign-in. Please generate a new QR code and try again.")
+      qrTokenRef.current = null
+      setQrToken(null)
+      setQrStatus("idle")
+    }
+  }, [resolveTarget])
 
   useEffect(() => {
     fetch('/api/profile/username')
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data) {
-          window.location.href = resolveTarget(data)
+          window.location.href = resolveTarget(data as LoginProfile)
         }
       })
       .catch(() => {})
+  }, [resolveTarget])
 
+  useEffect(() => {
     return () => {
       cleanupQR()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const cleanupQR = useCallback((token?: string | null) => {
-    if (pollRef.current) clearInterval(pollRef.current)
-    if (countdownRef.current) clearInterval(countdownRef.current)
-    const t = token ?? qrToken
-    if (socketRef.current && t) {
-      socketRef.current.emit("leave_qr_room", { qr_token: t })
-      socketRef.current.off("qr_auth_confirmed")
-      socketRef.current.disconnect()
-      socketRef.current = null
-    }
-  }, [qrToken])
+  }, [cleanupQR])
 
   const generateQR = useCallback(async () => {
     cleanupQR()
+    qrTokenRef.current = null
+    countdownRemainingRef.current = QR_TTL
     setQrStatus("generating")
     setQrToken(null)
     setQrSecondsLeft(QR_TTL)
@@ -149,6 +192,7 @@ function LoginFormContent() {
       if (!res.ok) throw new Error("Failed to generate QR")
       const data = await res.json()
       const token: string = data.qr_token
+      qrTokenRef.current = token
       setQrToken(token)
       setQrStatus("active")
 
@@ -179,48 +223,28 @@ function LoginFormContent() {
             await handleQRLoginSuccess(pollData.session_token, pollData.user)
           } else if (pollData.status === "expired") {
             clearInterval(pollRef.current!)
+            pollRef.current = null
             setQrStatus("expired")
+            cleanupQR(token)
           }
         } catch {}
       }, 2000)
 
       countdownRef.current = setInterval(() => {
-        setQrSecondsLeft((s) => {
-          if (s <= 1) {
-            clearInterval(countdownRef.current!)
-            setQrStatus("expired")
-            return 0
-          }
-          return s - 1
-        })
+        countdownRemainingRef.current = Math.max(countdownRemainingRef.current - 1, 0)
+        setQrSecondsLeft(countdownRemainingRef.current)
+        if (countdownRemainingRef.current === 0) {
+          clearInterval(countdownRef.current!)
+          countdownRef.current = null
+          setQrStatus("expired")
+          cleanupQR(token)
+        }
       }, 1000)
     } catch {
       toast.error("Could not generate QR code. Please try again.")
       setQrStatus("idle")
     }
-  }, [cleanupQR])
-
-  const handleQRLoginSuccess = async (sessionToken: string, user: Record<string, unknown>) => {
-    try {
-      await fetch(`${window.location.origin}/api/auth/qr-callback`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_token: sessionToken, user }),
-      })
-      toast.success(`Welcome back, ${user.name ?? "User"}! 🎉`)
-      try {
-        const res = await fetch('/api/profile/username')
-        if (res.ok) {
-          const data = await res.json()
-          window.location.href = resolveTarget(data)
-          return
-        }
-      } catch {}
-      window.location.href = `${ERP_FRONTEND_URL}/dashboard`
-    } catch {
-      window.location.href = `${ERP_FRONTEND_URL}/dashboard?qr_session=${sessionToken}`
-    }
-  }
+  }, [cleanupQR, handleQRLoginSuccess])
 
   const enterQRMode = () => {
     setMode("qr")
@@ -229,6 +253,7 @@ function LoginFormContent() {
 
   const exitQRMode = () => {
     cleanupQR()
+    qrTokenRef.current = null
     setQrToken(null)
     setQrStatus("idle")
     setMode("form")
@@ -267,8 +292,9 @@ function LoginFormContent() {
         } catch {}
         window.location.href = `${ERP_FRONTEND_URL}/dashboard`
       }
-    } catch (err: any) {
-      toast.error(err?.message || "An unexpected error occurred during sign in.")
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "An unexpected error occurred during sign in."
+      toast.error(message)
       setLoading(false)
     }
   }
@@ -291,13 +317,13 @@ function LoginFormContent() {
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
   // Memoize QR value so SVG stays 100% static during countdown without re-evaluating
-  const qrPayloadString = useCallback(() => {
+  const qrPayloadString = useMemo(() => {
     if (!qrToken) return ""
     return JSON.stringify({
       type: "vidyaschool_qr_login",
       token: qrToken,
     })
-  }, [qrToken])()
+  }, [qrToken])
 
   return (
     <div className="grid min-h-svh lg:grid-cols-2 bg-background text-foreground">
