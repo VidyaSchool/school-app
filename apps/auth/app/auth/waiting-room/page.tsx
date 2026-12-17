@@ -37,7 +37,7 @@ export default function WaitingRoomPage() {
         // If already teacher role, go to teacher dashboard
         if (userData.role === "teacher") {
           console.log("User is teacher, redirecting")
-          router.push("/teacher")
+          window.location.href = `${ERP_FRONTEND_URL}/teacher`
         }
       } catch (error) {
         console.error("Error fetching session:", error)

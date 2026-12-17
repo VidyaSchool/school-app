@@ -112,7 +112,7 @@ function LoginFormContent() {
       account: '/accounts',
       student: '/student',
     }
-    const prefix = roleDestMap[data.role] || '/student'
+    const prefix = roleDestMap[data.role ?? ""] || '/student'
     return `${ERP_FRONTEND_URL}${prefix}/${data.username}`
   }, [searchParams])
 
@@ -152,7 +152,10 @@ function LoginFormContent() {
       } catch {}
       window.location.href = `${ERP_FRONTEND_URL}/dashboard`
     } catch {
-      window.location.href = `${ERP_FRONTEND_URL}/dashboard?qr_session=${sessionToken}`
+      toast.error("Could not complete QR sign-in. Please generate a new QR code and try again.")
+      qrTokenRef.current = null
+      setQrToken(null)
+      setQrStatus("idle")
     }
   }, [resolveTarget])
 
