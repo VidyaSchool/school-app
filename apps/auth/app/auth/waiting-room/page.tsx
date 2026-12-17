@@ -2,14 +2,18 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { io, Socket } from "socket.io-client"
+import { io } from "socket.io-client"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 
+const ERP_FRONTEND_URL = process.env.NEXT_PUBLIC_ERP_URL ||
+  (typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://localhost:3003"
+    : "https://erp.vidyaschool.com")
+
 export default function WaitingRoomPage() {
-  const [socket, setSocket] = useState<Socket | null>(null)
   const [status, setStatus] = useState<"pending" | "approved" | "rejected">("pending")
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<{ id: string; role?: string } | null>(null)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
@@ -25,7 +29,7 @@ export default function WaitingRoomPage() {
           return
         }
         
-        const userData = session.data.user as any
+        const userData = session.data.user as { id: string; role?: string }
         console.log("User data:", userData)
         setUser(userData)
         setLoading(false)
@@ -68,26 +72,26 @@ export default function WaitingRoomPage() {
       
       if (data.userId === user.id) {
         console.log("✅ Status matches, updating to:", data.status)
-        setStatus(data.status as any)
+        if (data.status === "approved" || data.status === "rejected") {
+          setStatus(data.status)
+        }
         if (data.status === "approved") {
           console.log("Approved! Refetching session...")
           // Refetch session to get updated role
           authClient.getSession().then(() => {
             setTimeout(() => {
               console.log("Redirecting to /teacher")
-              window.location.href = "/teacher"
+              window.location.href = `${ERP_FRONTEND_URL}/teacher`
             }, 1500)
           })
         } else if (data.status === "rejected") {
           setTimeout(() => {
             console.log("Redirecting to /student")
-            window.location.href = "/student"
+            window.location.href = `${ERP_FRONTEND_URL}/student`
           }, 3000)
         }
       }
     })
-
-    setSocket(newSocket)
 
     return () => {
       console.log("Disconnecting socket")
